@@ -9,21 +9,20 @@
       <pose>0 0 0 0 0 0</pose>
     </include>
 
-    <!-- Rover independente -->
+    <!-- Apoio fixo com a mesma altura do tampo do rover (15,15 cm) -->
     <include>
-      <uri>model://rover_mecanum</uri>
-      <name>rover_mecanum_1</name>
+      <uri>model://poste_catenaria</uri>
+      <name>poste_catenaria</name>
       <pose>1.7 0 0 0 0 0</pose>
     </include>
 
-    <!-- Conexão entre a ponta do cabo e o rover -->
-    <joint name="cabo_rover_joint" type="universal">
-      <pose relative_to="rover_mecanum_1::base_link">
-        0 0 0.24 0 0 0
+    <!-- Ponta do cabo no topo do poste, no ponto mais baixo da catenária -->
+    <joint name="cabo_poste_joint" type="universal">
+      <pose relative_to="poste_catenaria::base_link">
+        0 0 0.1515 0 0 0
       </pose>
-
       <parent>x500_cabo::ponta_cabo</parent>
-      <child>rover_mecanum_1::base_link</child>
+      <child>poste_catenaria::base_link</child>
 
       <axis>
         <xyz>0 1 0</xyz>

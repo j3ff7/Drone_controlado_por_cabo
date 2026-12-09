@@ -1,3 +1,4 @@
+import argparse
 import json
 import math
 from pathlib import Path
@@ -7,10 +8,23 @@ from pathlib import Path
 # ============================================================
 
 raiz_pacote = Path(__file__).resolve().parent
-caminho_json = raiz_pacote.parent / 'tether_package' / 'parameters' / 'tether_parameters.json'
-
 pasta_models = raiz_pacote / 'models_sim'
-pasta_cabo = pasta_models / 'cabo'
+
+parser = argparse.ArgumentParser()
+parser.add_argument(
+    "--parameters",
+    type=Path,
+    default=raiz_pacote.parent / 'tether_package' / 'parameters' / 'tether_parameters.json',
+)
+parser.add_argument(
+    "--output-dir",
+    type=Path,
+    default=pasta_models / 'cabo',
+)
+args = parser.parse_args()
+
+caminho_json = args.parameters
+pasta_cabo = args.output_dir
 pasta_cabo.mkdir(parents=True, exist_ok=True)
 
 caminho_sdf = pasta_cabo / 'model.sdf'
@@ -135,6 +149,7 @@ fixacao_x = float(params.get("fixacao_x", 2.5))
 fixacao_y = float(params.get("fixacao_y", 0.0))
 fixacao_z = float(params.get("fixacao_z", -0.03))
 sag_para_cima = bool(params.get("sag_para_cima", True))
+fixar_ponta_kinematica = bool(params.get("fixar_ponta_kinematica", False))
 
 damping_junta = float(params.get("damping_junta", 0.5))
 friction_junta = float(params.get("friction_junta", 0.1))
@@ -207,6 +222,8 @@ ixx_raiz = max((2.0 / 5.0) * massa_raiz * raio_raiz_visual ** 2, limite_inercia_
 
 massa_ponta = 0.005
 raio_ponta = max(2.5 * radius, 0.006)
+raio_colisao_ponta = 0.50 * radius
+offset_visual_ponta_z = raio_ponta - raio_colisao_ponta
 ixx_ponta = max((2.0 / 5.0) * massa_ponta * raio_ponta ** 2, limite_inercia_minima)
 
 # ============================================================
@@ -218,6 +235,14 @@ limite_xml = f"""
         <limit>
           <lower>{-limite_rad:.6f}</lower>
           <upper>{limite_rad:.6f}</upper>
+        </limit>"""
+limite_ponta_rad = math.radians(
+    float(params.get("limite_junta_ponta_deg", limite_junta_deg))
+)
+limite_ponta_xml = f"""
+        <limit>
+          <lower>{-limite_ponta_rad:.6f}</lower>
+          <upper>{limite_ponta_rad:.6f}</upper>
         </limit>"""
 
 sdf = f"""<?xml version="1.0" ?>
@@ -346,14 +371,20 @@ for i in range(1, num_links + 1):
 ponta_x = p_final[0] - ancora_x
 ponta_y = p_final[1] - ancora_y
 ponta_z = p_final[2] - ancora_z
+kinematic_ponta_xml = (
+    "\n        <kinematic>true</kinematic>"
+    if fixar_ponta_kinematica else ""
+)
 
 sdf += f"""
       <link name="ponta_cabo">
         <pose>{ponta_x:.6f} {ponta_y:.6f} {ponta_z:.6f} 0 0 0</pose>
+        {kinematic_ponta_xml}
         <enable_wind>false</enable_wind>
         <self_collide>false</self_collide>
 
         <visual name="visual_ponta_vermelha">
+          <pose>0 0 {offset_visual_ponta_z:.6f} 0 0 0</pose>
           <geometry><sphere><radius>{raio_ponta}</radius></sphere></geometry>
           <material>
             <ambient>0.8 0.1 0.1 1</ambient>
@@ -361,7 +392,7 @@ sdf += f"""
           </material>
         </visual>
         <collision name="collision_ponta">
-          <geometry><sphere><radius>{raio_ponta}</radius></sphere></geometry>
+          <geometry><sphere><radius>{raio_colisao_ponta}</radius></sphere></geometry>
         </collision>
 
         <inertial>
@@ -378,11 +409,11 @@ sdf += f"""
         <child>ponta_cabo</child>
         <pose>0 0 0 0 0 0</pose>
         <axis>
-          <xyz>0 1 0</xyz>{limite_xml}
+          <xyz>0 1 0</xyz>{limite_ponta_xml}
           {dynamics_xml}
         </axis>
         <axis2>
-          <xyz>0 0 1</xyz>{limite_xml}
+          <xyz>0 0 1</xyz>{limite_ponta_xml}
           {dynamics_xml}
         </axis2>
         <sensor name="sensor_tensao_ponta" type="force_torque">

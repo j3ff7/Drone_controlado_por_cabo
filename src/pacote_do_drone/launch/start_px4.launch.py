@@ -44,6 +44,13 @@ BUILD_TETHER_SCRIPT = os.path.join(
     "build_tether.py",
 )
 
+CATENARY_TETHER_PARAMETERS = os.path.join(
+    PACKAGE_DIR,
+    "tether_package",
+    "parameters",
+    "tether_parameters_catenaria.json",
+)
+
 PX4_WORLD_SDF = os.path.join(
     PX4_DIR,
     "Tools",
@@ -97,11 +104,6 @@ DRONE_MODEL_NAME = "sistema_cabeado"
 DRONE_BRIDGE_MODEL_NAME = "x500_cabo"
 DRONE_AIRFRAME_MODEL_NAME = "x500_cabo"
 DRONE_AUTOSTART_ID = "4022"
-
-ROVER_MODEL_NAME = "rover_mecanum"
-ROVER_BRIDGE_MODEL_NAME = "rover_mecanum_1"
-ROVER_AIRFRAME_MODEL_NAME = "rover_mecanum"
-ROVER_AUTOSTART_ID = "52000"
 
 
 # ============================================================
@@ -367,27 +369,7 @@ PID_DRONE=$!
 
 
 # --------------------------------------------------
-# Inicialização do PX4 - Rover
-# --------------------------------------------------
-
-echo "[start_px4] Abrindo terminal do PX4 - rover..."
-
-gnome-terminal \
-  --wait \
-  --title="PX4 - Rover" \
-  -- \
-  bash -lc \
-  'cd "{PX4_DIR}"
-   export PX4_GZ_STANDALONE=1
-   export PX4_GZ_WORLD="$WORLD"
-   export PX4_GZ_MODEL_NAME="{ROVER_BRIDGE_MODEL_NAME}"
-   export PX4_SYS_AUTOSTART={ROVER_AUTOSTART_ID}
-   exec "{PX4_BIN}" -i 1' &
-
-PID_ROVER=$!
-
-
-SIM_PIDS+=("$PID_DRONE" "$PID_ROVER")
+SIM_PIDS+=("$PID_DRONE")
 
 
 # --------------------------------------------------
@@ -396,7 +378,7 @@ SIM_PIDS+=("$PID_DRONE" "$PID_ROVER")
 
 set +e
 
-wait -n "$PID_GZ" "$PID_DRONE" "$PID_ROVER"
+wait -n "$PID_GZ" "$PID_DRONE"
 
 status=$?
 
@@ -443,7 +425,12 @@ def preparar_e_iniciar(context, *args, **kwargs):
         try:
 
             resultado = subprocess.run(
-                ["python3", BUILD_TETHER_SCRIPT],
+                [
+                    "python3",
+                    BUILD_TETHER_SCRIPT,
+                    "--parameters",
+                    CATENARY_TETHER_PARAMETERS,
+                ],
                 capture_output=True,
                 text=True,
                 timeout=120,
@@ -488,8 +475,8 @@ def preparar_e_iniciar(context, *args, **kwargs):
         PX4_WORLD_SDF,
 
         os.path.join(
-            PX4_MODELS_DIR,
-            ROVER_MODEL_NAME,
+            MODELS_SIM_DIR,
+            "poste_catenaria",
             "model.sdf",
         ),
 
@@ -554,11 +541,6 @@ def preparar_e_iniciar(context, *args, **kwargs):
             f"{DRONE_AUTOSTART_ID}_gz_{DRONE_AIRFRAME_MODEL_NAME}",
         ),
 
-        os.path.join(
-            AIRFRAME_DIR,
-            f"{ROVER_AUTOSTART_ID}_gz_{ROVER_AIRFRAME_MODEL_NAME}",
-        ),
-
     ):
 
         if not os.path.isfile(airframe):
@@ -609,7 +591,7 @@ def preparar_e_iniciar(context, *args, **kwargs):
     acoes.extend([
 
         LogInfo(
-            msg="[start_px4] Abrindo um terminal para Gazebo, ponte ROS-Gazebo e as duas instâncias PX4."
+            msg="[start_px4] Abrindo um terminal para Gazebo, ponte ROS-Gazebo, PX4 do drone e poste fixo."
         ),
 
         ExecuteProcess(

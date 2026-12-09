@@ -25,6 +25,10 @@ def trig_position(length, alpha_d, beta_d):
 
 
 def point(row, prefix):
+    if prefix == "rover_connection" and all(
+        f"support_connection_{axis}" in row for axis in "xyz"
+    ):
+        prefix = "support_connection"
     return tuple(float(row[f"{prefix}_{axis}"]) for axis in "xyz")
 
 
@@ -146,15 +150,18 @@ def validate(
         "cable_root_x",
         "cable_root_y",
         "cable_root_z",
-        "rover_connection_x",
-        "rover_connection_y",
-        "rover_connection_z",
         "anchor_force_x",
         "anchor_force_y",
         "tip_force_x",
         "tip_force_y",
     }
     missing = required - set(rows[0])
+    if not all(
+        f"support_connection_{axis}" in rows[0]
+        or f"rover_connection_{axis}" in rows[0]
+        for axis in "xyz"
+    ):
+        missing.add("support_connection_(x,y,z) ou rover_connection_(x,y,z)")
     if missing:
         names = ", ".join(sorted(missing))
         raise ValueError(f"Colunas ausentes no CSV: {names}")

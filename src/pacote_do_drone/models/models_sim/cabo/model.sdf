@@ -24,7 +24,7 @@
     </link>
 
       <link name="segment_1">
-        <pose>0.000000 0.000000 0.000000 0 -1.078239 0.000000</pose>
+        <pose>0.000000 0.000000 0.000000 0 -1.051416 0.000000</pose>
         <enable_wind>false</enable_wind>
         <self_collide>false</self_collide>
 
@@ -43,7 +43,7 @@
 
         <inertial>
           <pose>0.040000 0 0 0 0 0</pose>
-          <mass>0.003199999999999999</mass>
+          <mass>0.0031999999999999997</mass>
           <inertia>
             <ixx>1e-05</ixx><ixy>0</ixy><ixz>0</ixz>
             <iyy>1e-05</iyy><iyz>0</iyz><izz>1e-05</izz>
@@ -64,7 +64,7 @@
       </joint>
 
       <link name="segment_2">
-        <pose>0.037830 0.000000 0.070490 0 -1.059202 0.000000</pose>
+        <pose>0.039707 0.000000 0.069450 0 -1.029242 0.000000</pose>
         <enable_wind>false</enable_wind>
         <self_collide>false</self_collide>
 
@@ -83,7 +83,7 @@
 
         <inertial>
           <pose>0.040000 0 0 0 0 0</pose>
-          <mass>0.0031999999999999997</mass>
+          <mass>0.0032</mass>
           <inertia>
             <ixx>1e-05</ixx><ixy>0</ixy><ixz>0</ixz>
             <iyy>1e-05</iyy><iyz>0</iyz><izz>1e-05</izz>
@@ -123,7 +123,7 @@
       </joint>
 
       <link name="segment_3">
-        <pose>0.076996 0.000000 0.140247 0 -1.038008 0.000000</pose>
+        <pose>0.080945 0.000000 0.138003 0 -1.004310 0.000000</pose>
         <enable_wind>false</enable_wind>
         <self_collide>false</self_collide>
 
@@ -142,7 +142,7 @@
 
         <inertial>
           <pose>0.040000 0 0 0 0 0</pose>
-          <mass>0.0032000000000000006</mass>
+          <mass>0.0032</mass>
           <inertia>
             <ixx>1e-05</ixx><ixy>0</ixy><ixz>0</ixz>
             <iyy>1e-05</iyy><iyz>0</iyz><izz>1e-05</izz>
@@ -182,7 +182,7 @@
       </joint>
 
       <link name="segment_4">
-        <pose>0.117631 0.000000 0.209159 0 -1.014253 0.000000</pose>
+        <pose>0.123878 0.000000 0.205506 0 -0.976054 0.000000</pose>
         <enable_wind>false</enable_wind>
         <self_collide>false</self_collide>
 
@@ -201,7 +201,7 @@
 
         <inertial>
           <pose>0.040000 0 0 0 0 0</pose>
-          <mass>0.0031999999999999997</mass>
+          <mass>0.0032000000000000023</mass>
           <inertia>
             <ixx>1e-05</ixx><ixy>0</ixy><ixz>0</ixz>
             <iyy>1e-05</iyy><iyz>0</iyz><izz>1e-05</izz>
@@ -241,7 +241,7 @@
       </joint>
 
       <link name="segment_5">
-        <pose>0.159891 0.000000 0.277086 0 -0.987423 0.000000</pose>
+        <pose>0.168702 0.000000 0.271770 0 -0.943749 0.000000</pose>
         <enable_wind>false</enable_wind>
         <self_collide>false</self_collide>
 
@@ -260,7 +260,7 @@
 
         <inertial>
           <pose>0.040000 0 0 0 0 0</pose>
-          <mass>0.003199999999999999</mass>
+          <mass>0.0032000000000000036</mass>
           <inertia>
             <ixx>1e-05</ixx><ixy>0</ixy><ixz>0</ixz>
             <iyy>1e-05</iyy><iyz>0</iyz><izz>1e-05</izz>
@@ -300,7 +300,7 @@
       </joint>
 
       <link name="segment_6">
-        <pose>0.203959 0.000000 0.343854 0 -0.956866 0.000000</pose>
+        <pose>0.215643 0.000000 0.336551 0 -0.906456 0.000000</pose>
         <enable_wind>false</enable_wind>
         <self_collide>false</self_collide>
 
@@ -319,7 +319,7 @@
 
         <inertial>
           <pose>0.040000 0 0 0 0 0</pose>
-          <mass>0.0032</mass>
+          <mass>0.003199999999999996</mass>
           <inertia>
             <ixx>1e-05</ixx><ixy>0</ixy><ixz>0</ixz>
             <iyy>1e-05</iyy><iyz>0</iyz><izz>1e-05</izz>
@@ -359,7 +359,7 @@
       </joint>
 
       <link name="segment_7">
-        <pose>0.250045 0.000000 0.409246 0 -0.921740 0.000000</pose>
+        <pose>0.264966 0.000000 0.399537 0 -0.862948 0.000000</pose>
         <enable_wind>false</enable_wind>
         <self_collide>false</self_collide>
 
@@ -418,7 +418,7 @@
       </joint>
 
       <link name="segment_8">
-        <pose>0.298400 0.000000 0.472978 0 -0.880948 0.000000</pose>
+        <pose>0.316982 0.000000 0.460318 0 -0.811615 0.000000</pose>
         <enable_wind>false</enable_wind>
         <self_collide>false</self_collide>
 
@@ -437,7 +437,7 @@
 
         <inertial>
           <pose>0.040000 0 0 0 0 0</pose>
-          <mass>0.0032000000000000023</mass>
+          <mass>0.003199999999999998</mass>
           <inertia>
             <ixx>1e-05</ixx><ixy>0</ixy><ixz>0</ixz>
             <iyy>1e-05</iyy><iyz>0</iyz><izz>1e-05</izz>
@@ -477,7 +477,7 @@
       </joint>
 
       <link name="segment_9">
-        <pose>0.349314 0.000000 0.534685 0 -0.833056 0.000000</pose>
+        <pose>0.372048 0.000000 0.518350 0 -0.750351 0.000000</pose>
         <enable_wind>false</enable_wind>
         <self_collide>false</self_collide>
 
@@ -496,7 +496,7 @@
 
         <inertial>
           <pose>0.040000 0 0 0 0 0</pose>
-          <mass>0.0032000000000000023</mass>
+          <mass>0.0031999999999999967</mass>
           <inertia>
             <ixx>1e-05</ixx><ixy>0</ixy><ixz>0</ixz>
             <iyy>1e-05</iyy><iyz>0</iyz><izz>1e-05</izz>
@@ -536,7 +536,7 @@
       </joint>
 
       <link name="segment_10">
-        <pose>0.403123 0.000000 0.593885 0 -0.776182 0.000000</pose>
+        <pose>0.430564 0.000000 0.572901 0 -0.676453 0.000000</pose>
         <enable_wind>false</enable_wind>
         <self_collide>false</self_collide>
 
@@ -555,7 +555,7 @@
 
         <inertial>
           <pose>0.040000 0 0 0 0 0</pose>
-          <mass>0.0031999999999999967</mass>
+          <mass>0.0032</mass>
           <inertia>
             <ixx>1e-05</ixx><ixy>0</ixy><ixz>0</ixz>
             <iyy>1e-05</iyy><iyz>0</iyz><izz>1e-05</izz>
@@ -595,7 +595,7 @@
       </joint>
 
       <link name="segment_11">
-        <pose>0.460211 0.000000 0.649930 0 -0.707888 0.000000</pose>
+        <pose>0.492948 0.000000 0.622984 0 -0.586633 0.000000</pose>
         <enable_wind>false</enable_wind>
         <self_collide>false</self_collide>
 
@@ -614,7 +614,7 @@
 
         <inertial>
           <pose>0.040000 0 0 0 0 0</pose>
-          <mass>0.003200000000000005</mass>
+          <mass>0.003199999999999998</mass>
           <inertia>
             <ixx>1e-05</ixx><ixy>0</ixy><ixz>0</ixz>
             <iyy>1e-05</iyy><iyz>0</iyz><izz>1e-05</izz>
@@ -654,7 +654,7 @@
       </joint>
 
       <link name="segment_12">
-        <pose>0.520990 0.000000 0.701948 0 -0.625127 0.000000</pose>
+        <pose>0.559573 0.000000 0.667268 0 -0.477378 0.000000</pose>
         <enable_wind>false</enable_wind>
         <self_collide>false</self_collide>
 
@@ -673,7 +673,7 @@
 
         <inertial>
           <pose>0.040000 0 0 0 0 0</pose>
-          <mass>0.003199999999999999</mass>
+          <mass>0.0031999999999999976</mass>
           <inertia>
             <ixx>1e-05</ixx><ixy>0</ixy><ixz>0</ixz>
             <iyy>1e-05</iyy><iyz>0</iyz><izz>1e-05</izz>
@@ -713,7 +713,7 @@
       </joint>
 
       <link name="segment_13">
-        <pose>0.585861 0.000000 0.748764 0 -0.524421 0.000000</pose>
+        <pose>0.630629 0.000000 0.704025 0 -0.346117 0.000000</pose>
         <enable_wind>false</enable_wind>
         <self_collide>false</self_collide>
 
@@ -732,7 +732,7 @@
 
         <inertial>
           <pose>0.040000 0 0 0 0 0</pose>
-          <mass>0.003199999999999995</mass>
+          <mass>0.0032000000000000015</mass>
           <inertia>
             <ixx>1e-05</ixx><ixy>0</ixy><ixz>0</ixz>
             <iyy>1e-05</iyy><iyz>0</iyz><izz>1e-05</izz>
@@ -772,7 +772,7 @@
       </joint>
 
       <link name="segment_14">
-        <pose>0.655110 0.000000 0.788821 0 -0.402625 0.000000</pose>
+        <pose>0.705885 0.000000 0.731164 0 -0.193557 0.000000</pose>
         <enable_wind>false</enable_wind>
         <self_collide>false</self_collide>
 
@@ -791,7 +791,7 @@
 
         <inertial>
           <pose>0.040000 0 0 0 0 0</pose>
-          <mass>0.003199999999999998</mass>
+          <mass>0.0031999999999999963</mass>
           <inertia>
             <ixx>1e-05</ixx><ixy>0</ixy><ixz>0</ixz>
             <iyy>1e-05</iyy><iyz>0</iyz><izz>1e-05</izz>
@@ -831,7 +831,7 @@
       </joint>
 
       <link name="segment_15">
-        <pose>0.728713 0.000000 0.820168 0 -0.258763 0.000000</pose>
+        <pose>0.784391 0.000000 0.746552 0 -0.026331 0.000000</pose>
         <enable_wind>false</enable_wind>
         <self_collide>false</self_collide>
 
@@ -850,7 +850,7 @@
 
         <inertial>
           <pose>0.040000 0 0 0 0 0</pose>
-          <mass>0.0032000000000000006</mass>
+          <mass>0.003199999999999996</mass>
           <inertia>
             <ixx>1e-05</ixx><ixy>0</ixy><ixz>0</ixz>
             <iyy>1e-05</iyy><iyz>0</iyz><izz>1e-05</izz>
@@ -890,7 +890,7 @@
       </joint>
 
       <link name="segment_16">
-        <pose>0.806049 0.000000 0.840639 0 -0.096770 0.000000</pose>
+        <pose>0.864363 0.000000 0.748659 0 0.143077 0.000000</pose>
         <enable_wind>false</enable_wind>
         <self_collide>false</self_collide>
 
@@ -909,7 +909,7 @@
 
         <inertial>
           <pose>0.040000 0 0 0 0 0</pose>
-          <mass>0.003199999999999995</mass>
+          <mass>0.0032000000000000036</mass>
           <inertia>
             <ixx>1e-05</ixx><ixy>0</ixy><ixz>0</ixz>
             <iyy>1e-05</iyy><iyz>0</iyz><izz>1e-05</izz>
@@ -949,7 +949,7 @@
       </joint>
 
       <link name="segment_17">
-        <pose>0.885675 0.000000 0.848368 0 0.073038 0.000000</pose>
+        <pose>0.943546 0.000000 0.737252 0 0.301183 0.000000</pose>
         <enable_wind>false</enable_wind>
         <self_collide>false</self_collide>
 
@@ -968,7 +968,7 @@
 
         <inertial>
           <pose>0.040000 0 0 0 0 0</pose>
-          <mass>0.003199999999999994</mass>
+          <mass>0.0031999999999999963</mass>
           <inertia>
             <ixx>1e-05</ixx><ixy>0</ixy><ixz>0</ixz>
             <iyy>1e-05</iyy><iyz>0</iyz><izz>1e-05</izz>
@@ -1008,7 +1008,7 @@
       </joint>
 
       <link name="segment_18">
-        <pose>0.965462 0.000000 0.842530 0 0.236890 0.000000</pose>
+        <pose>1.019945 0.000000 0.713520 0 0.439318 0.000000</pose>
         <enable_wind>false</enable_wind>
         <self_collide>false</self_collide>
 
@@ -1027,7 +1027,7 @@
 
         <inertial>
           <pose>0.040000 0 0 0 0 0</pose>
-          <mass>0.0032000000000000036</mass>
+          <mass>0.003200000000000005</mass>
           <inertia>
             <ixx>1e-05</ixx><ixy>0</ixy><ixz>0</ixz>
             <iyy>1e-05</iyy><iyz>0</iyz><izz>1e-05</izz>
@@ -1067,7 +1067,7 @@
       </joint>
 
       <link name="segment_19">
-        <pose>1.043227 0.000000 0.823756 0 0.383687 0.000000</pose>
+        <pose>1.092348 0.000000 0.679494 0 0.555178 0.000000</pose>
         <enable_wind>false</enable_wind>
         <self_collide>false</self_collide>
 
@@ -1086,7 +1086,7 @@
 
         <inertial>
           <pose>0.040000 0 0 0 0 0</pose>
-          <mass>0.0032000000000000036</mass>
+          <mass>0.0031999999999999984</mass>
           <inertia>
             <ixx>1e-05</ixx><ixy>0</ixy><ixz>0</ixz>
             <iyy>1e-05</iyy><iyz>0</iyz><izz>1e-05</izz>
@@ -1126,7 +1126,7 @@
       </joint>
 
       <link name="segment_20">
-        <pose>1.117411 0.000000 0.793808 0 0.508611 0.000000</pose>
+        <pose>1.160332 0.000000 0.637326 0 0.650626 0.000000</pose>
         <enable_wind>false</enable_wind>
         <self_collide>false</self_collide>
 
@@ -1145,7 +1145,7 @@
 
         <inertial>
           <pose>0.040000 0 0 0 0 0</pose>
-          <mass>0.003200000000000004</mass>
+          <mass>0.0031999999999999976</mass>
           <inertia>
             <ixx>1e-05</ixx><ixy>0</ixy><ixz>0</ixz>
             <iyy>1e-05</iyy><iyz>0</iyz><izz>1e-05</izz>
@@ -1185,7 +1185,7 @@
       </joint>
 
       <link name="segment_21">
-        <pose>1.187284 0.000000 0.754851 0 0.612120 0.000000</pose>
+        <pose>1.223989 0.000000 0.588871 0 0.729059 0.000000</pose>
         <enable_wind>false</enable_wind>
         <self_collide>false</self_collide>
 
@@ -1204,7 +1204,7 @@
 
         <inertial>
           <pose>0.040000 0 0 0 0 0</pose>
-          <mass>0.003200000000000008</mass>
+          <mass>0.003200000000000006</mass>
           <inertia>
             <ixx>1e-05</ixx><ixy>0</ixy><ixz>0</ixz>
             <iyy>1e-05</iyy><iyz>0</iyz><izz>1e-05</izz>
@@ -1244,7 +1244,7 @@
       </joint>
 
       <link name="segment_22">
-        <pose>1.252759 0.000000 0.708883 0 0.697192 0.000000</pose>
+        <pose>1.283653 0.000000 0.535578 0 0.793901 0.000000</pose>
         <enable_wind>false</enable_wind>
         <self_collide>false</self_collide>
 
@@ -1263,7 +1263,7 @@
 
         <inertial>
           <pose>0.040000 0 0 0 0 0</pose>
-          <mass>0.0031999999999999963</mass>
+          <mass>0.0031999999999999876</mass>
           <inertia>
             <ixx>1e-05</ixx><ixy>0</ixy><ixz>0</ixz>
             <iyy>1e-05</iyy><iyz>0</iyz><izz>1e-05</izz>
@@ -1303,7 +1303,7 @@
       </joint>
 
       <link name="segment_23">
-        <pose>1.314091 0.000000 0.657518 0 0.767325 0.000000</pose>
+        <pose>1.339738 0.000000 0.478530 0 0.848045 0.000000</pose>
         <enable_wind>false</enable_wind>
         <self_collide>false</self_collide>
 
@@ -1322,7 +1322,7 @@
 
         <inertial>
           <pose>0.040000 0 0 0 0 0</pose>
-          <mass>0.003200000000000009</mass>
+          <mass>0.003199999999999988</mass>
           <inertia>
             <ixx>1e-05</ixx><ixy>0</ixy><ixz>0</ixz>
             <iyy>1e-05</iyy><iyz>0</iyz><izz>1e-05</izz>
@@ -1362,7 +1362,7 @@
       </joint>
 
       <link name="segment_24">
-        <pose>1.371672 0.000000 0.601981 0 0.825645 0.000000</pose>
+        <pose>1.392655 0.000000 0.418531 0 0.893772 0.000000</pose>
         <enable_wind>false</enable_wind>
         <self_collide>false</self_collide>
 
@@ -1381,7 +1381,7 @@
 
         <inertial>
           <pose>0.040000 0 0 0 0 0</pose>
-          <mass>0.0032000000000000023</mass>
+          <mass>0.0031999999999999884</mass>
           <inertia>
             <ixx>1e-05</ixx><ixy>0</ixy><ixz>0</ixz>
             <iyy>1e-05</iyy><iyz>0</iyz><izz>1e-05</izz>
@@ -1421,7 +1421,7 @@
       </joint>
 
       <link name="segment_25">
-        <pose>1.425919 0.000000 0.543182 0 0.874675 0.000000</pose>
+        <pose>1.442773 0.000000 0.356176 0 0.932835 0.000000</pose>
         <enable_wind>false</enable_wind>
         <self_collide>false</self_collide>
 
@@ -1440,7 +1440,7 @@
 
         <inertial>
           <pose>0.040000 0 0 0 0 0</pose>
-          <mass>0.0031999999999999923</mass>
+          <mass>0.003199999999999989</mass>
           <inertia>
             <ixx>1e-05</ixx><ixy>0</ixy><ixz>0</ixz>
             <iyy>1e-05</iyy><iyz>0</iyz><izz>1e-05</izz>
@@ -1480,7 +1480,7 @@
       </joint>
 
       <link name="segment_26">
-        <pose>1.477219 0.000000 0.481795 0 0.916370 0.000000</pose>
+        <pose>1.490417 0.000000 0.291911 0 0.966565 0.000000</pose>
         <enable_wind>false</enable_wind>
         <self_collide>false</self_collide>
 
@@ -1499,7 +1499,7 @@
 
         <inertial>
           <pose>0.040000 0 0 0 0 0</pose>
-          <mass>0.0031999999999999876</mass>
+          <mass>0.003199999999999994</mass>
           <inertia>
             <ixx>1e-05</ixx><ixy>0</ixy><ixz>0</ixz>
             <iyy>1e-05</iyy><iyz>0</iyz><izz>1e-05</izz>
@@ -1539,7 +1539,7 @@
       </joint>
 
       <link name="segment_27">
-        <pose>1.525915 0.000000 0.418323 0 0.952221 0.000000</pose>
+        <pose>1.535868 0.000000 0.226076 0 0.995983 0.000000</pose>
         <enable_wind>false</enable_wind>
         <self_collide>false</self_collide>
 
@@ -1558,7 +1558,7 @@
 
         <inertial>
           <pose>0.040000 0 0 0 0 0</pose>
-          <mass>0.0032000000000000015</mass>
+          <mass>0.003199999999999999</mass>
           <inertia>
             <ixx>1e-05</ixx><ixy>0</ixy><ixz>0</ixz>
             <iyy>1e-05</iyy><iyz>0</iyz><izz>1e-05</izz>
@@ -1598,7 +1598,7 @@
       </joint>
 
       <link name="segment_28">
-        <pose>1.572305 0.000000 0.353147 0 0.983365 0.000000</pose>
+        <pose>1.579362 0.000000 0.158933 0 1.021874 0.000000</pose>
         <enable_wind>false</enable_wind>
         <self_collide>false</self_collide>
 
@@ -1617,7 +1617,7 @@
 
         <inertial>
           <pose>0.040000 0 0 0 0 0</pose>
-          <mass>0.003199999999999995</mass>
+          <mass>0.0032000000000000097</mass>
           <inertia>
             <ixx>1e-05</ixx><ixy>0</ixy><ixz>0</ixz>
             <iyy>1e-05</iyy><iyz>0</iyz><izz>1e-05</izz>
@@ -1657,7 +1657,7 @@
       </joint>
 
       <link name="segment_29">
-        <pose>1.616643 0.000000 0.286557 0 1.010676 0.000000</pose>
+        <pose>1.621103 0.000000 0.090686 0 1.044846 0.000000</pose>
         <enable_wind>false</enable_wind>
         <self_collide>false</self_collide>
 
@@ -1676,7 +1676,7 @@
 
         <inertial>
           <pose>0.040000 0 0 0 0 0</pose>
-          <mass>0.0031999999999999884</mass>
+          <mass>0.003200000000000014</mass>
           <inertia>
             <ixx>1e-05</ixx><ixy>0</ixy><ixz>0</ixz>
             <iyy>1e-05</iyy><iyz>0</iyz><izz>1e-05</izz>
@@ -1716,7 +1716,7 @@
       </joint>
 
       <link name="segment_30">
-        <pose>1.659146 0.000000 0.218782 0 1.034830 0.000000</pose>
+        <pose>1.661266 0.000000 0.021498 0 1.065379 0.000000</pose>
         <enable_wind>false</enable_wind>
         <self_collide>false</self_collide>
 
@@ -1735,7 +1735,7 @@
 
         <inertial>
           <pose>0.040000 0 0 0 0 0</pose>
-          <mass>0.0032000000011692593</mass>
+          <mass>0.0032000000011662</mass>
           <inertia>
             <ixx>1e-05</ixx><ixy>0</ixy><ixz>0</ixz>
             <iyy>1e-05</iyy><iyz>0</iyz><izz>1e-05</izz>
@@ -1775,11 +1775,13 @@
       </joint>
 
       <link name="ponta_cabo">
-        <pose>1.700000 0.000000 0.150000 0 0 0</pose>
+        <pose>1.700000 0.000000 -0.048500 0 0 0</pose>
+        
         <enable_wind>false</enable_wind>
         <self_collide>false</self_collide>
 
         <visual name="visual_ponta_vermelha">
+          <pose>0 0 0.006000 0 0 0</pose>
           <geometry><sphere><radius>0.0075</radius></sphere></geometry>
           <material>
             <ambient>0.8 0.1 0.1 1</ambient>
@@ -1787,7 +1789,7 @@
           </material>
         </visual>
         <collision name="collision_ponta">
-          <geometry><sphere><radius>0.0075</radius></sphere></geometry>
+          <geometry><sphere><radius>0.0015</radius></sphere></geometry>
         </collision>
 
         <inertial>
@@ -1806,8 +1808,8 @@
         <axis>
           <xyz>0 1 0</xyz>
         <limit>
-          <lower>-0.523599</lower>
-          <upper>0.523599</upper>
+          <lower>-0.698132</lower>
+          <upper>0.698132</upper>
         </limit>
           
           <dynamics>
@@ -1818,8 +1820,8 @@
         <axis2>
           <xyz>0 0 1</xyz>
         <limit>
-          <lower>-0.523599</lower>
-          <upper>0.523599</upper>
+          <lower>-0.698132</lower>
+          <upper>0.698132</upper>
         </limit>
           
           <dynamics>

@@ -44,8 +44,17 @@ setup(
         'console_scripts': [
             'sensores = pacote_do_drone.sensores:main',
             'mission_test1 = pacote_do_drone.mission_test1:main',
+            'mission_validacao_poste = '
+            'pacote_do_drone.mission_validacao_poste:main',
+            'mission_validacao_catenaria = '
+            'pacote_do_drone.mission_validacao_catenaria:main',
+            'validar_catenaria = '
+            'pacote_do_drone.validar_catenaria:main',
             'coletor_validacao = pacote_do_drone.coletor_validacao:main',
             'validar_telemetria = pacote_do_drone.validar_telemetria:main',
+            'telemetria_cabo = pacote_do_drone.telemetria_cabo:main',
+            'telemetria_cabo_poste = pacote_do_drone.telemetria_cabo:main_poste',
+            'coletor_telemetria_poste = pacote_do_drone.coletor_telemetria_poste:main',
         ],
     },
 )

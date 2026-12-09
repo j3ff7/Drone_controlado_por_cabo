@@ -304,9 +304,17 @@ o PX4 é aberto em um terminal separado.
 
 O comando geral é:
 
-ros2 launch pacote_do_drone star_px4.launch.py
+ros2 launch pacote_do_drone start_px4.launch.py
 
-Substitua star_px4.launch.py pelo nome do arquivo .launch.py utilizado no pacote.
+Esse launch inicia o drone, o cabo e o poste fixo usado como apoio.
+
+Para iniciar a mesma simulação pelo launch de validação com poste, execute:
+
+ros2 launch pacote_do_drone start_poste.launch.py
+
+No mundo de validação da catenária, a ponta do cabo é conectada por uma junta
+universal a um poste estático, na altura de 15,15 cm. O launch inicia apenas o
+PX4 do drone; o rover móvel não faz parte dessa simulação.
 
 5.1. Não regenerar o cabo
 
@@ -453,6 +461,29 @@ O mesmo arquivo de validação é reutilizado enquanto o CSV de entrada não mud
 python3 src/pacote_do_drone/pacote_do_drone/validar_telemetria.py \
   results/validation/telemetria_001.csv
 ```
+
+Para coletar cinco configurações de catenária ligadas ao poste fixo, inicie a
+simulação e execute:
+
+```bash
+ros2 run pacote_do_drone mission_validacao_catenaria
+```
+
+A missão leva a fixação do cabo no drone a cinco posições calculadas pela
+teoria. A ponta conectada ao poste fica no nível mais baixo e o cabo inteiro
+fica suspenso. A missão monitora se o poste se desloca mais de 2 cm. Cada pose
+salva também as posições dos elos, as orientações relativas raiz–elo 1 e os
+timestamps dos sensores de força.
+
+Depois da missão, valide a pasta numerada criada em `results/validation`:
+
+```bash
+ros2 run pacote_do_drone validar_catenaria results/validation/mission_NNN
+```
+
+O validador compara a forma medida com a catenária teórica e a tensão medida no
+lado do drone com a tensão teórica. O resultado fica em
+`validacao_catenaria.csv` dentro da pasta da missão.
 
 🧠 9. Executar o controlador ROS 2
 
