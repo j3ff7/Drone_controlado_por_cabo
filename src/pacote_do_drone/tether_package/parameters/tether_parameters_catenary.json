@@ -1,0 +1,47 @@
+{
+  "num_links": 40,
+  "length": 0.06,
+  "radius": 0.003,
+  "densidade_linear": 0.04,
+  "ancora_x": 0.0,
+  "ancora_y": 0.0,
+  "ancora_z": 0.0,
+  "cabo_fim_x": 1.7,
+  "cabo_fim_y": 0.0,
+  "cabo_fim_z": 0.1515,
+  "fixar_ponta": true,
+  "fixar_ponta_kinematica": false,
+  "fixacao_x": 1.7,
+  "fixacao_y": 0.0,
+  "fixacao_z": 0.1515,
+  "sag_para_cima": true,
+  "damping_junta": 0.002,
+  "friction_junta": 0.0,
+  "limite_junta_deg": 30,
+  "limite_junta_ponta_deg": 40,
+  "catenary_validation": {
+    "support_connection_world_m": [1.7, 0.0, 0.3515],
+    "poses": [
+      {
+        "pose": 1,
+        "drone_attachment_world_m": [-0.12, 0.0, 1.7]
+      },
+      {
+        "pose": 2,
+        "drone_attachment_world_m": [0.0, 0.0, 1.9]
+      },
+      {
+        "pose": 3,
+        "drone_attachment_world_m": [0.1, 0.5, 1.9]
+      },
+      {
+        "pose": 4,
+        "drone_attachment_world_m": [0.3, 0.0, 1.9]
+      },
+      {
+        "pose": 5,
+        "drone_attachment_world_m": [0.6, 0.0, 2.1]
+      }
+    ]
+  }
+}

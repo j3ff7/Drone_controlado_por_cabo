@@ -19,7 +19,7 @@ parser.add_argument(
 parser.add_argument(
     "--output-dir",
     type=Path,
-    default=pasta_models / 'cabo',
+    default=pasta_models / 'tether',
 )
 args = parser.parse_args()
 
@@ -83,10 +83,17 @@ def gerar_pontos_fixando_ponta(A, B, n, l, sag_para_cima=True, tol=1e-10):
     sinal = 4.0 if sag_para_cima else -4.0
 
     def curva(t, s):
+        # Interpolation with horizontal tangent at both cable endpoints,
+        # plus a smooth arch whose height is controlled by s.
+        smoothstep = (
+            10.0 * t**3 - 15.0 * t**4 + 6.0 * t**5
+        )
+        smooth_vertical = A[2] + (B[2] - A[2]) * smoothstep
+        arch = sinal * s * math.sin(math.pi * t) ** 4
         return (
             A[0] + (B[0] - A[0]) * t,
             A[1] + (B[1] - A[1]) * t,
-            A[2] + (B[2] - A[2]) * t + sinal * s * t * (1.0 - t),
+            smooth_vertical + arch,
         )
 
     def marchar(s):
@@ -247,7 +254,7 @@ limite_ponta_xml = f"""
 
 sdf = f"""<?xml version="1.0" ?>
 <sdf version="1.8">
-  <model name="cabo">
+  <model name="tether">
     <self_collide>false</self_collide>
 
     <plugin filename="gz-sim-joint-state-publisher-system" name="gz::sim::systems::JointStatePublisher"/>
@@ -439,7 +446,7 @@ print(f"✓ model.sdf gerado em: {caminho_sdf}")
 
 config = """<?xml version="1.0"?>
 <model>
-  <name>cabo</name>
+  <name>Tether</name>
   <version>1.0</version>
   <sdf version="1.8">model.sdf</sdf>
   <description>Cabo reto/esticado (cadeia de links rigidos com joints universal), gerado dinamicamente por build_tether.py</description>
@@ -451,5 +458,5 @@ with open(caminho_config, "w") as f:
 print(f"✓ model.config gerado em: {caminho_config}")
 
 print()
-print(f"Para incluir em qualquer world.sdf, use: <uri>model://cabo</uri>")
+print(f"Para incluir em qualquer world.sdf, use: <uri>model://tether</uri>")
 print(f"Garanta que '{pasta_models}' esteja no GZ_SIM_RESOURCE_PATH.")

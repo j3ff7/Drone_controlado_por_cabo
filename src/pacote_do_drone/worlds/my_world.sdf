@@ -50,33 +50,33 @@
     </model>
 
     <include>
-      <uri>model://carretel</uri>
-      <name>meu_carretel</name>
+      <uri>model://cable_reel</uri>
+      <name>cable_reel</name>
       <pose>0 0 0 0 0 0</pose>
     </include>
 
     <include>
-      <uri>model://cabo.sdf</uri>
+      <uri>model://tether.sdf</uri>
       <name>cabo_dinamico</name>
       <pose>0.0 0.18 0.335 0 0 0</pose>
       <static>false</static>
     </include>
 
     <joint name="ancora_carretel_cabo" type="ball">
-      <parent>meu_carretel::cilindro_carretel</parent>
+      <parent>cable_reel::cilindro_carretel</parent>
       <child>cabo_dinamico::raiz_cabo</child>
       <pose>0 0 0 0 0 0</pose>
     </joint>
     
     <include>
-      <uri>model://meu_drone</uri>
-      <name>meu_drone</name>
+      <uri>model://custom_drone</uri>
+      <name>custom_drone</name>
       <pose>2.097274 0.180000 0.235039 0 0 0.000000</pose>
     </include>
 
     <joint name="cabo_drone_joint" type="ball">
       <parent>cabo_dinamico::ponta_cabo</parent>
-      <child>meu_drone::base_link</child>
+      <child>custom_drone::base_link</child>
     </joint>
   </world>
 </sdf>

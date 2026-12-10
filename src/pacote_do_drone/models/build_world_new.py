@@ -10,7 +10,7 @@ raiz_pacote = Path(__file__).resolve().parent.parent
 caminho_json = raiz_pacote / 'parameters' / 'tether_parameters.json'
 pasta_models = raiz_pacote / 'models'
 pasta_worlds = raiz_pacote / 'worlds'
-caminho_sdf = pasta_models / 'cabo.sdf'
+caminho_sdf = pasta_models / 'tether.sdf'
 caminho_world = pasta_worlds / 'my_world.sdf'
 
 pasta_models.mkdir(exist_ok=True)

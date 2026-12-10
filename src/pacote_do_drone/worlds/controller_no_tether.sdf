@@ -36,8 +36,8 @@
     </model>
 
     <include>
-      <uri>model://meu_drone</uri>
-      <name>meu_drone</name>
+      <uri>model://custom_drone</uri>
+      <name>custom_drone</name>
       <pose>2.0 0.0 0.33 0 0 0</pose>
     </include>
   </world>

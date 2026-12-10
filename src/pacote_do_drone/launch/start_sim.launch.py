@@ -44,7 +44,7 @@ def generate_launch_description():
         arguments=[
             '/tensao_cabo@geometry_msgs/msg/WrenchStamped[gz.msgs.Wrench',
             '/angulos_cabo@sensor_msgs/msg/JointState[gz.msgs.Model',
-            '/meu_drone/cmd_vel@geometry_msgs/msg/Twist]gz.msgs.Twist'
+            '/custom_drone/cmd_vel@geometry_msgs/msg/Twist]gz.msgs.Twist'
         ],
         output='screen'
     )

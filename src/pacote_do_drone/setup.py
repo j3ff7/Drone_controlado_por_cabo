@@ -22,16 +22,16 @@ setup(
         # Instala os parâmetros junto com a estrutura de diretórios do pacote
         (os.path.join('share', package_name, 'parameters'), glob('tether_package/parameters/*.json')),
 
-        # Instala arquivos na pasta models (incluindo o cabo.sdf)
+        # Instala os modelos de simulação e os arquivos do cabo.
         (os.path.join('share', package_name, 'models'), glob('models/*.*')),
         
-        # Instala a pasta Gazebo (onde o Python salva o cabo agora)
+        # Instala o arquivo de cabo usado pelo modelo standalone.
         (os.path.join('share', package_name, 'models/Gazebo'), glob('models/Gazebo/*.*')),
         
         # Instala a pasta do drone e suas malhas (meshes)
-        (os.path.join('share', package_name, 'models/carretel'), glob('models/carretel/*.*')),
-        (os.path.join('share', package_name, 'models/meu_drone'), glob('models/meu_drone/*.*')),
-        (os.path.join('share', package_name, 'models/meu_drone/meshes'), glob('models/meu_drone/meshes/*.*')),
+        (os.path.join('share', package_name, 'models/cable_reel'), glob('models/cable_reel/*.*')),
+        (os.path.join('share', package_name, 'models/custom_drone'), glob('models/custom_drone/*.*')),
+        (os.path.join('share', package_name, 'models/custom_drone/meshes'), glob('models/custom_drone/meshes/*.*')),
     ],
     install_requires=['setuptools'],
     zip_safe=True,
@@ -42,19 +42,20 @@ setup(
     tests_require=['pytest'],
     entry_points={
         'console_scripts': [
-            'sensores = pacote_do_drone.sensores:main',
+            'sensors = pacote_do_drone.sensors:main',
             'mission_test1 = pacote_do_drone.mission_test1:main',
-            'mission_validacao_poste = '
-            'pacote_do_drone.mission_validacao_poste:main',
-            'mission_validacao_catenaria = '
-            'pacote_do_drone.mission_validacao_catenaria:main',
-            'validar_catenaria = '
-            'pacote_do_drone.validar_catenaria:main',
-            'coletor_validacao = pacote_do_drone.coletor_validacao:main',
-            'validar_telemetria = pacote_do_drone.validar_telemetria:main',
-            'telemetria_cabo = pacote_do_drone.telemetria_cabo:main',
-            'telemetria_cabo_poste = pacote_do_drone.telemetria_cabo:main_poste',
-            'coletor_telemetria_poste = pacote_do_drone.coletor_telemetria_poste:main',
+            'post_validation_mission = '
+            'pacote_do_drone.post_validation_mission:main',
+            'catenary_validation_mission = '
+            'pacote_do_drone.catenary_validation_mission:main',
+            'validate_catenary = '
+            'pacote_do_drone.validate_catenary:main',
+            'validation_collector = pacote_do_drone.validation_collector:main',
+            'validate_telemetry = pacote_do_drone.validate_telemetry:main',
+            'tether_telemetry = pacote_do_drone.tether_telemetry:main',
+            'post_tether_telemetry = '
+            'pacote_do_drone.tether_telemetry:main_post',
+            'post_telemetry_collector = pacote_do_drone.post_telemetry_collector:main',
         ],
     },
 )

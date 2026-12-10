@@ -1,0 +1,2430 @@
+<?xml version="1.0" ?>
+<sdf version="1.8">
+  <model name="tether">
+    <self_collide>false</self_collide>
+
+    <plugin filename="gz-sim-joint-state-publisher-system" name="gz::sim::systems::JointStatePublisher"/>
+
+    <link name="raiz_cabo">
+      <pose>0 0 0 0 0 0</pose>
+      <inertial>
+        <mass>0.02</mass>
+        <inertia>
+          <ixx>1e-05</ixx><ixy>0</ixy><ixz>0</ixz>
+          <iyy>1e-05</iyy><iyz>0</iyz><izz>1e-05</izz>
+        </inertia>
+      </inertial>
+      <visual name="visual_raiz">
+        <geometry><sphere><radius>0.005</radius></sphere></geometry>
+        <material>
+          <ambient>0.1 0.1 0.1 1</ambient>
+          <diffuse>0.1 0.1 0.1 1</diffuse>
+        </material>
+      </visual>
+    </link>
+
+      <link name="segment_1">
+        <pose>0.000000 0.000000 0.000000 0 -0.002875 0.000000</pose>
+        <enable_wind>false</enable_wind>
+        <self_collide>false</self_collide>
+
+        <visual name="visual">
+          <pose>0.030000 0 0 0 1.5708 0</pose>
+          <geometry><cylinder><radius>0.003</radius><length>0.060000</length></cylinder></geometry>
+          <material>
+            <ambient>0 0 0 1</ambient>
+            <diffuse>0 0 0 1</diffuse>
+          </material>
+        </visual>
+        <collision name="collision">
+          <pose>0.030000 0 0 0 1.5708 0</pose>
+          <geometry><cylinder><radius>0.0015</radius><length>0.036000</length></cylinder></geometry>
+        </collision>
+
+        <inertial>
+          <pose>0.030000 0 0 0 0 0</pose>
+          <mass>0.0024000000000000002</mass>
+          <inertia>
+            <ixx>1e-05</ixx><ixy>0</ixy><ixz>0</ixz>
+            <iyy>1e-05</iyy><iyz>0</iyz><izz>1e-05</izz>
+          </inertia>
+        </inertial>
+      </link>
+    
+      <joint name="joint_1" type="ball">
+        <parent>raiz_cabo</parent>
+        <child>segment_1</child>
+        <pose>0 0 0 0 0 0</pose>
+        
+      <sensor name="sensor_tensao_ancora" type="force_torque">
+        <always_on>true</always_on>
+        <update_rate>50</update_rate>
+        <topic>/cabo/tensao_ancora</topic>
+      </sensor>
+      </joint>
+
+      <link name="segment_2">
+        <pose>0.060000 0.000000 0.000172 0 -0.033513 0.000000</pose>
+        <enable_wind>false</enable_wind>
+        <self_collide>false</self_collide>
+
+        <visual name="visual">
+          <pose>0.030000 0 0 0 1.5708 0</pose>
+          <geometry><cylinder><radius>0.003</radius><length>0.060000</length></cylinder></geometry>
+          <material>
+            <ambient>0 0 0 1</ambient>
+            <diffuse>0 0 0 1</diffuse>
+          </material>
+        </visual>
+        <collision name="collision">
+          <pose>0.030000 0 0 0 1.5708 0</pose>
+          <geometry><cylinder><radius>0.0015</radius><length>0.036000</length></cylinder></geometry>
+        </collision>
+
+        <inertial>
+          <pose>0.030000 0 0 0 0 0</pose>
+          <mass>0.0023999999999999994</mass>
+          <inertia>
+            <ixx>1e-05</ixx><ixy>0</ixy><ixz>0</ixz>
+            <iyy>1e-05</iyy><iyz>0</iyz><izz>1e-05</izz>
+          </inertia>
+        </inertial>
+      </link>
+    
+      <joint name="joint_2" type="universal">
+        <parent>segment_1</parent>
+        <child>segment_2</child>
+        <pose>0 0 0 0 0 0</pose>
+        <axis>
+          <xyz>0 1 0</xyz>
+        <limit>
+          <lower>-0.523599</lower>
+          <upper>0.523599</upper>
+        </limit>
+          
+          <dynamics>
+            <damping>0.002</damping>
+            <friction>0.0</friction>
+          </dynamics>
+        </axis>
+        <axis2>
+          <xyz>0 0 1</xyz>
+        <limit>
+          <lower>-0.523599</lower>
+          <upper>0.523599</upper>
+        </limit>
+          
+          <dynamics>
+            <damping>0.002</damping>
+            <friction>0.0</friction>
+          </dynamics>
+        </axis2>
+        
+      </joint>
+
+      <link name="segment_3">
+        <pose>0.119966 0.000000 0.002183 0 -0.125890 0.000000</pose>
+        <enable_wind>false</enable_wind>
+        <self_collide>false</self_collide>
+
+        <visual name="visual">
+          <pose>0.030000 0 0 0 1.5708 0</pose>
+          <geometry><cylinder><radius>0.003</radius><length>0.060000</length></cylinder></geometry>
+          <material>
+            <ambient>0 0 0 1</ambient>
+            <diffuse>0 0 0 1</diffuse>
+          </material>
+        </visual>
+        <collision name="collision">
+          <pose>0.030000 0 0 0 1.5708 0</pose>
+          <geometry><cylinder><radius>0.0015</radius><length>0.036000</length></cylinder></geometry>
+        </collision>
+
+        <inertial>
+          <pose>0.030000 0 0 0 0 0</pose>
+          <mass>0.0023999999999999994</mass>
+          <inertia>
+            <ixx>1e-05</ixx><ixy>0</ixy><ixz>0</ixz>
+            <iyy>1e-05</iyy><iyz>0</iyz><izz>1e-05</izz>
+          </inertia>
+        </inertial>
+      </link>
+    
+      <joint name="joint_3" type="universal">
+        <parent>segment_2</parent>
+        <child>segment_3</child>
+        <pose>0 0 0 0 0 0</pose>
+        <axis>
+          <xyz>0 1 0</xyz>
+        <limit>
+          <lower>-0.523599</lower>
+          <upper>0.523599</upper>
+        </limit>
+          
+          <dynamics>
+            <damping>0.002</damping>
+            <friction>0.0</friction>
+          </dynamics>
+        </axis>
+        <axis2>
+          <xyz>0 0 1</xyz>
+        <limit>
+          <lower>-0.523599</lower>
+          <upper>0.523599</upper>
+        </limit>
+          
+          <dynamics>
+            <damping>0.002</damping>
+            <friction>0.0</friction>
+          </dynamics>
+        </axis2>
+        
+      </joint>
+
+      <link name="segment_4">
+        <pose>0.179491 0.000000 0.009716 0 -0.290227 0.000000</pose>
+        <enable_wind>false</enable_wind>
+        <self_collide>false</self_collide>
+
+        <visual name="visual">
+          <pose>0.030000 0 0 0 1.5708 0</pose>
+          <geometry><cylinder><radius>0.003</radius><length>0.060000</length></cylinder></geometry>
+          <material>
+            <ambient>0 0 0 1</ambient>
+            <diffuse>0 0 0 1</diffuse>
+          </material>
+        </visual>
+        <collision name="collision">
+          <pose>0.030000 0 0 0 1.5708 0</pose>
+          <geometry><cylinder><radius>0.0015</radius><length>0.036000</length></cylinder></geometry>
+        </collision>
+
+        <inertial>
+          <pose>0.030000 0 0 0 0 0</pose>
+          <mass>0.0023999999999999976</mass>
+          <inertia>
+            <ixx>1e-05</ixx><ixy>0</ixy><ixz>0</ixz>
+            <iyy>1e-05</iyy><iyz>0</iyz><izz>1e-05</izz>
+          </inertia>
+        </inertial>
+      </link>
+    
+      <joint name="joint_4" type="universal">
+        <parent>segment_3</parent>
+        <child>segment_4</child>
+        <pose>0 0 0 0 0 0</pose>
+        <axis>
+          <xyz>0 1 0</xyz>
+        <limit>
+          <lower>-0.523599</lower>
+          <upper>0.523599</upper>
+        </limit>
+          
+          <dynamics>
+            <damping>0.002</damping>
+            <friction>0.0</friction>
+          </dynamics>
+        </axis>
+        <axis2>
+          <xyz>0 0 1</xyz>
+        <limit>
+          <lower>-0.523599</lower>
+          <upper>0.523599</upper>
+        </limit>
+          
+          <dynamics>
+            <damping>0.002</damping>
+            <friction>0.0</friction>
+          </dynamics>
+        </axis2>
+        
+      </joint>
+
+      <link name="segment_5">
+        <pose>0.236982 0.000000 0.026887 0 -0.492027 0.000000</pose>
+        <enable_wind>false</enable_wind>
+        <self_collide>false</self_collide>
+
+        <visual name="visual">
+          <pose>0.030000 0 0 0 1.5708 0</pose>
+          <geometry><cylinder><radius>0.003</radius><length>0.060000</length></cylinder></geometry>
+          <material>
+            <ambient>0 0 0 1</ambient>
+            <diffuse>0 0 0 1</diffuse>
+          </material>
+        </visual>
+        <collision name="collision">
+          <pose>0.030000 0 0 0 1.5708 0</pose>
+          <geometry><cylinder><radius>0.0015</radius><length>0.036000</length></cylinder></geometry>
+        </collision>
+
+        <inertial>
+          <pose>0.030000 0 0 0 0 0</pose>
+          <mass>0.0024000000000000007</mass>
+          <inertia>
+            <ixx>1e-05</ixx><ixy>0</ixy><ixz>0</ixz>
+            <iyy>1e-05</iyy><iyz>0</iyz><izz>1e-05</izz>
+          </inertia>
+        </inertial>
+      </link>
+    
+      <joint name="joint_5" type="universal">
+        <parent>segment_4</parent>
+        <child>segment_5</child>
+        <pose>0 0 0 0 0 0</pose>
+        <axis>
+          <xyz>0 1 0</xyz>
+        <limit>
+          <lower>-0.523599</lower>
+          <upper>0.523599</upper>
+        </limit>
+          
+          <dynamics>
+            <damping>0.002</damping>
+            <friction>0.0</friction>
+          </dynamics>
+        </axis>
+        <axis2>
+          <xyz>0 0 1</xyz>
+        <limit>
+          <lower>-0.523599</lower>
+          <upper>0.523599</upper>
+        </limit>
+          
+          <dynamics>
+            <damping>0.002</damping>
+            <friction>0.0</friction>
+          </dynamics>
+        </axis2>
+        
+      </joint>
+
+      <link name="segment_6">
+        <pose>0.289865 0.000000 0.055231 0 -0.675134 0.000000</pose>
+        <enable_wind>false</enable_wind>
+        <self_collide>false</self_collide>
+
+        <visual name="visual">
+          <pose>0.030000 0 0 0 1.5708 0</pose>
+          <geometry><cylinder><radius>0.003</radius><length>0.060000</length></cylinder></geometry>
+          <material>
+            <ambient>0 0 0 1</ambient>
+            <diffuse>0 0 0 1</diffuse>
+          </material>
+        </visual>
+        <collision name="collision">
+          <pose>0.030000 0 0 0 1.5708 0</pose>
+          <geometry><cylinder><radius>0.0015</radius><length>0.036000</length></cylinder></geometry>
+        </collision>
+
+        <inertial>
+          <pose>0.030000 0 0 0 0 0</pose>
+          <mass>0.0024000000000000007</mass>
+          <inertia>
+            <ixx>1e-05</ixx><ixy>0</ixy><ixz>0</ixz>
+            <iyy>1e-05</iyy><iyz>0</iyz><izz>1e-05</izz>
+          </inertia>
+        </inertial>
+      </link>
+    
+      <joint name="joint_6" type="universal">
+        <parent>segment_5</parent>
+        <child>segment_6</child>
+        <pose>0 0 0 0 0 0</pose>
+        <axis>
+          <xyz>0 1 0</xyz>
+        <limit>
+          <lower>-0.523599</lower>
+          <upper>0.523599</upper>
+        </limit>
+          
+          <dynamics>
+            <damping>0.002</damping>
+            <friction>0.0</friction>
+          </dynamics>
+        </axis>
+        <axis2>
+          <xyz>0 0 1</xyz>
+        <limit>
+          <lower>-0.523599</lower>
+          <upper>0.523599</upper>
+        </limit>
+          
+          <dynamics>
+            <damping>0.002</damping>
+            <friction>0.0</friction>
+          </dynamics>
+        </axis2>
+        
+      </joint>
+
+      <link name="segment_7">
+        <pose>0.336702 0.000000 0.092731 0 -0.812852 0.000000</pose>
+        <enable_wind>false</enable_wind>
+        <self_collide>false</self_collide>
+
+        <visual name="visual">
+          <pose>0.030000 0 0 0 1.5708 0</pose>
+          <geometry><cylinder><radius>0.003</radius><length>0.060000</length></cylinder></geometry>
+          <material>
+            <ambient>0 0 0 1</ambient>
+            <diffuse>0 0 0 1</diffuse>
+          </material>
+        </visual>
+        <collision name="collision">
+          <pose>0.030000 0 0 0 1.5708 0</pose>
+          <geometry><cylinder><radius>0.0015</radius><length>0.036000</length></cylinder></geometry>
+        </collision>
+
+        <inertial>
+          <pose>0.030000 0 0 0 0 0</pose>
+          <mass>0.002399999999999999</mass>
+          <inertia>
+            <ixx>1e-05</ixx><ixy>0</ixy><ixz>0</ixz>
+            <iyy>1e-05</iyy><iyz>0</iyz><izz>1e-05</izz>
+          </inertia>
+        </inertial>
+      </link>
+    
+      <joint name="joint_7" type="universal">
+        <parent>segment_6</parent>
+        <child>segment_7</child>
+        <pose>0 0 0 0 0 0</pose>
+        <axis>
+          <xyz>0 1 0</xyz>
+        <limit>
+          <lower>-0.523599</lower>
+          <upper>0.523599</upper>
+        </limit>
+          
+          <dynamics>
+            <damping>0.002</damping>
+            <friction>0.0</friction>
+          </dynamics>
+        </axis>
+        <axis2>
+          <xyz>0 0 1</xyz>
+        <limit>
+          <lower>-0.523599</lower>
+          <upper>0.523599</upper>
+        </limit>
+          
+          <dynamics>
+            <damping>0.002</damping>
+            <friction>0.0</friction>
+          </dynamics>
+        </axis2>
+        
+      </joint>
+
+      <link name="segment_8">
+        <pose>0.377948 0.000000 0.136307 0 -0.909052 0.000000</pose>
+        <enable_wind>false</enable_wind>
+        <self_collide>false</self_collide>
+
+        <visual name="visual">
+          <pose>0.030000 0 0 0 1.5708 0</pose>
+          <geometry><cylinder><radius>0.003</radius><length>0.060000</length></cylinder></geometry>
+          <material>
+            <ambient>0 0 0 1</ambient>
+            <diffuse>0 0 0 1</diffuse>
+          </material>
+        </visual>
+        <collision name="collision">
+          <pose>0.030000 0 0 0 1.5708 0</pose>
+          <geometry><cylinder><radius>0.0015</radius><length>0.036000</length></cylinder></geometry>
+        </collision>
+
+        <inertial>
+          <pose>0.030000 0 0 0 0 0</pose>
+          <mass>0.0023999999999999968</mass>
+          <inertia>
+            <ixx>1e-05</ixx><ixy>0</ixy><ixz>0</ixz>
+            <iyy>1e-05</iyy><iyz>0</iyz><izz>1e-05</izz>
+          </inertia>
+        </inertial>
+      </link>
+    
+      <joint name="joint_8" type="universal">
+        <parent>segment_7</parent>
+        <child>segment_8</child>
+        <pose>0 0 0 0 0 0</pose>
+        <axis>
+          <xyz>0 1 0</xyz>
+        <limit>
+          <lower>-0.523599</lower>
+          <upper>0.523599</upper>
+        </limit>
+          
+          <dynamics>
+            <damping>0.002</damping>
+            <friction>0.0</friction>
+          </dynamics>
+        </axis>
+        <axis2>
+          <xyz>0 0 1</xyz>
+        <limit>
+          <lower>-0.523599</lower>
+          <upper>0.523599</upper>
+        </limit>
+          
+          <dynamics>
+            <damping>0.002</damping>
+            <friction>0.0</friction>
+          </dynamics>
+        </axis2>
+        
+      </joint>
+
+      <link name="segment_9">
+        <pose>0.414817 0.000000 0.183642 0 -0.975239 0.000000</pose>
+        <enable_wind>false</enable_wind>
+        <self_collide>false</self_collide>
+
+        <visual name="visual">
+          <pose>0.030000 0 0 0 1.5708 0</pose>
+          <geometry><cylinder><radius>0.003</radius><length>0.060000</length></cylinder></geometry>
+          <material>
+            <ambient>0 0 0 1</ambient>
+            <diffuse>0 0 0 1</diffuse>
+          </material>
+        </visual>
+        <collision name="collision">
+          <pose>0.030000 0 0 0 1.5708 0</pose>
+          <geometry><cylinder><radius>0.0015</radius><length>0.036000</length></cylinder></geometry>
+        </collision>
+
+        <inertial>
+          <pose>0.030000 0 0 0 0 0</pose>
+          <mass>0.002399999999999997</mass>
+          <inertia>
+            <ixx>1e-05</ixx><ixy>0</ixy><ixz>0</ixz>
+            <iyy>1e-05</iyy><iyz>0</iyz><izz>1e-05</izz>
+          </inertia>
+        </inertial>
+      </link>
+    
+      <joint name="joint_9" type="universal">
+        <parent>segment_8</parent>
+        <child>segment_9</child>
+        <pose>0 0 0 0 0 0</pose>
+        <axis>
+          <xyz>0 1 0</xyz>
+        <limit>
+          <lower>-0.523599</lower>
+          <upper>0.523599</upper>
+        </limit>
+          
+          <dynamics>
+            <damping>0.002</damping>
+            <friction>0.0</friction>
+          </dynamics>
+        </axis>
+        <axis2>
+          <xyz>0 0 1</xyz>
+        <limit>
+          <lower>-0.523599</lower>
+          <upper>0.523599</upper>
+        </limit>
+          
+          <dynamics>
+            <damping>0.002</damping>
+            <friction>0.0</friction>
+          </dynamics>
+        </axis2>
+        
+      </joint>
+
+      <link name="segment_10">
+        <pose>0.448476 0.000000 0.233312 0 -1.020645 0.000000</pose>
+        <enable_wind>false</enable_wind>
+        <self_collide>false</self_collide>
+
+        <visual name="visual">
+          <pose>0.030000 0 0 0 1.5708 0</pose>
+          <geometry><cylinder><radius>0.003</radius><length>0.060000</length></cylinder></geometry>
+          <material>
+            <ambient>0 0 0 1</ambient>
+            <diffuse>0 0 0 1</diffuse>
+          </material>
+        </visual>
+        <collision name="collision">
+          <pose>0.030000 0 0 0 1.5708 0</pose>
+          <geometry><cylinder><radius>0.0015</radius><length>0.036000</length></cylinder></geometry>
+        </collision>
+
+        <inertial>
+          <pose>0.030000 0 0 0 0 0</pose>
+          <mass>0.0024000000000000054</mass>
+          <inertia>
+            <ixx>1e-05</ixx><ixy>0</ixy><ixz>0</ixz>
+            <iyy>1e-05</iyy><iyz>0</iyz><izz>1e-05</izz>
+          </inertia>
+        </inertial>
+      </link>
+    
+      <joint name="joint_10" type="universal">
+        <parent>segment_9</parent>
+        <child>segment_10</child>
+        <pose>0 0 0 0 0 0</pose>
+        <axis>
+          <xyz>0 1 0</xyz>
+        <limit>
+          <lower>-0.523599</lower>
+          <upper>0.523599</upper>
+        </limit>
+          
+          <dynamics>
+            <damping>0.002</damping>
+            <friction>0.0</friction>
+          </dynamics>
+        </axis>
+        <axis2>
+          <xyz>0 0 1</xyz>
+        <limit>
+          <lower>-0.523599</lower>
+          <upper>0.523599</upper>
+        </limit>
+          
+          <dynamics>
+            <damping>0.002</damping>
+            <friction>0.0</friction>
+          </dynamics>
+        </axis2>
+        
+      </joint>
+
+      <link name="segment_11">
+        <pose>0.479845 0.000000 0.284459 0 -1.051223 0.000000</pose>
+        <enable_wind>false</enable_wind>
+        <self_collide>false</self_collide>
+
+        <visual name="visual">
+          <pose>0.030000 0 0 0 1.5708 0</pose>
+          <geometry><cylinder><radius>0.003</radius><length>0.060000</length></cylinder></geometry>
+          <material>
+            <ambient>0 0 0 1</ambient>
+            <diffuse>0 0 0 1</diffuse>
+          </material>
+        </visual>
+        <collision name="collision">
+          <pose>0.030000 0 0 0 1.5708 0</pose>
+          <geometry><cylinder><radius>0.0015</radius><length>0.036000</length></cylinder></geometry>
+        </collision>
+
+        <inertial>
+          <pose>0.030000 0 0 0 0 0</pose>
+          <mass>0.0024000000000000024</mass>
+          <inertia>
+            <ixx>1e-05</ixx><ixy>0</ixy><ixz>0</ixz>
+            <iyy>1e-05</iyy><iyz>0</iyz><izz>1e-05</izz>
+          </inertia>
+        </inertial>
+      </link>
+    
+      <joint name="joint_11" type="universal">
+        <parent>segment_10</parent>
+        <child>segment_11</child>
+        <pose>0 0 0 0 0 0</pose>
+        <axis>
+          <xyz>0 1 0</xyz>
+        <limit>
+          <lower>-0.523599</lower>
+          <upper>0.523599</upper>
+        </limit>
+          
+          <dynamics>
+            <damping>0.002</damping>
+            <friction>0.0</friction>
+          </dynamics>
+        </axis>
+        <axis2>
+          <xyz>0 0 1</xyz>
+        <limit>
+          <lower>-0.523599</lower>
+          <upper>0.523599</upper>
+        </limit>
+          
+          <dynamics>
+            <damping>0.002</damping>
+            <friction>0.0</friction>
+          </dynamics>
+        </axis2>
+        
+      </joint>
+
+      <link name="segment_12">
+        <pose>0.509635 0.000000 0.336541 0 -1.070534 0.000000</pose>
+        <enable_wind>false</enable_wind>
+        <self_collide>false</self_collide>
+
+        <visual name="visual">
+          <pose>0.030000 0 0 0 1.5708 0</pose>
+          <geometry><cylinder><radius>0.003</radius><length>0.060000</length></cylinder></geometry>
+          <material>
+            <ambient>0 0 0 1</ambient>
+            <diffuse>0 0 0 1</diffuse>
+          </material>
+        </visual>
+        <collision name="collision">
+          <pose>0.030000 0 0 0 1.5708 0</pose>
+          <geometry><cylinder><radius>0.0015</radius><length>0.036000</length></cylinder></geometry>
+        </collision>
+
+        <inertial>
+          <pose>0.030000 0 0 0 0 0</pose>
+          <mass>0.0023999999999999976</mass>
+          <inertia>
+            <ixx>1e-05</ixx><ixy>0</ixy><ixz>0</ixz>
+            <iyy>1e-05</iyy><iyz>0</iyz><izz>1e-05</izz>
+          </inertia>
+        </inertial>
+      </link>
+    
+      <joint name="joint_12" type="universal">
+        <parent>segment_11</parent>
+        <child>segment_12</child>
+        <pose>0 0 0 0 0 0</pose>
+        <axis>
+          <xyz>0 1 0</xyz>
+        <limit>
+          <lower>-0.523599</lower>
+          <upper>0.523599</upper>
+        </limit>
+          
+          <dynamics>
+            <damping>0.002</damping>
+            <friction>0.0</friction>
+          </dynamics>
+        </axis>
+        <axis2>
+          <xyz>0 0 1</xyz>
+        <limit>
+          <lower>-0.523599</lower>
+          <upper>0.523599</upper>
+        </limit>
+          
+          <dynamics>
+            <damping>0.002</damping>
+            <friction>0.0</friction>
+          </dynamics>
+        </axis2>
+        
+      </joint>
+
+      <link name="segment_13">
+        <pose>0.538415 0.000000 0.389188 0 -1.080520 0.000000</pose>
+        <enable_wind>false</enable_wind>
+        <self_collide>false</self_collide>
+
+        <visual name="visual">
+          <pose>0.030000 0 0 0 1.5708 0</pose>
+          <geometry><cylinder><radius>0.003</radius><length>0.060000</length></cylinder></geometry>
+          <material>
+            <ambient>0 0 0 1</ambient>
+            <diffuse>0 0 0 1</diffuse>
+          </material>
+        </visual>
+        <collision name="collision">
+          <pose>0.030000 0 0 0 1.5708 0</pose>
+          <geometry><cylinder><radius>0.0015</radius><length>0.036000</length></cylinder></geometry>
+        </collision>
+
+        <inertial>
+          <pose>0.030000 0 0 0 0 0</pose>
+          <mass>0.0024000000000000076</mass>
+          <inertia>
+            <ixx>1e-05</ixx><ixy>0</ixy><ixz>0</ixz>
+            <iyy>1e-05</iyy><iyz>0</iyz><izz>1e-05</izz>
+          </inertia>
+        </inertial>
+      </link>
+    
+      <joint name="joint_13" type="universal">
+        <parent>segment_12</parent>
+        <child>segment_13</child>
+        <pose>0 0 0 0 0 0</pose>
+        <axis>
+          <xyz>0 1 0</xyz>
+        <limit>
+          <lower>-0.523599</lower>
+          <upper>0.523599</upper>
+        </limit>
+          
+          <dynamics>
+            <damping>0.002</damping>
+            <friction>0.0</friction>
+          </dynamics>
+        </axis>
+        <axis2>
+          <xyz>0 0 1</xyz>
+        <limit>
+          <lower>-0.523599</lower>
+          <upper>0.523599</upper>
+        </limit>
+          
+          <dynamics>
+            <damping>0.002</damping>
+            <friction>0.0</friction>
+          </dynamics>
+        </axis2>
+        
+      </joint>
+
+      <link name="segment_14">
+        <pose>0.566667 0.000000 0.442120 0 -1.081938 0.000000</pose>
+        <enable_wind>false</enable_wind>
+        <self_collide>false</self_collide>
+
+        <visual name="visual">
+          <pose>0.030000 0 0 0 1.5708 0</pose>
+          <geometry><cylinder><radius>0.003</radius><length>0.060000</length></cylinder></geometry>
+          <material>
+            <ambient>0 0 0 1</ambient>
+            <diffuse>0 0 0 1</diffuse>
+          </material>
+        </visual>
+        <collision name="collision">
+          <pose>0.030000 0 0 0 1.5708 0</pose>
+          <geometry><cylinder><radius>0.0015</radius><length>0.036000</length></cylinder></geometry>
+        </collision>
+
+        <inertial>
+          <pose>0.030000 0 0 0 0 0</pose>
+          <mass>0.0023999999999999985</mass>
+          <inertia>
+            <ixx>1e-05</ixx><ixy>0</ixy><ixz>0</ixz>
+            <iyy>1e-05</iyy><iyz>0</iyz><izz>1e-05</izz>
+          </inertia>
+        </inertial>
+      </link>
+    
+      <joint name="joint_14" type="universal">
+        <parent>segment_13</parent>
+        <child>segment_14</child>
+        <pose>0 0 0 0 0 0</pose>
+        <axis>
+          <xyz>0 1 0</xyz>
+        <limit>
+          <lower>-0.523599</lower>
+          <upper>0.523599</upper>
+        </limit>
+          
+          <dynamics>
+            <damping>0.002</damping>
+            <friction>0.0</friction>
+          </dynamics>
+        </axis>
+        <axis2>
+          <xyz>0 0 1</xyz>
+        <limit>
+          <lower>-0.523599</lower>
+          <upper>0.523599</upper>
+        </limit>
+          
+          <dynamics>
+            <damping>0.002</damping>
+            <friction>0.0</friction>
+          </dynamics>
+        </axis2>
+        
+      </joint>
+
+      <link name="segment_15">
+        <pose>0.594844 0.000000 0.495092 0 -1.074475 0.000000</pose>
+        <enable_wind>false</enable_wind>
+        <self_collide>false</self_collide>
+
+        <visual name="visual">
+          <pose>0.030000 0 0 0 1.5708 0</pose>
+          <geometry><cylinder><radius>0.003</radius><length>0.060000</length></cylinder></geometry>
+          <material>
+            <ambient>0 0 0 1</ambient>
+            <diffuse>0 0 0 1</diffuse>
+          </material>
+        </visual>
+        <collision name="collision">
+          <pose>0.030000 0 0 0 1.5708 0</pose>
+          <geometry><cylinder><radius>0.0015</radius><length>0.036000</length></cylinder></geometry>
+        </collision>
+
+        <inertial>
+          <pose>0.030000 0 0 0 0 0</pose>
+          <mass>0.0023999999999999915</mass>
+          <inertia>
+            <ixx>1e-05</ixx><ixy>0</ixy><ixz>0</ixz>
+            <iyy>1e-05</iyy><iyz>0</iyz><izz>1e-05</izz>
+          </inertia>
+        </inertial>
+      </link>
+    
+      <joint name="joint_15" type="universal">
+        <parent>segment_14</parent>
+        <child>segment_15</child>
+        <pose>0 0 0 0 0 0</pose>
+        <axis>
+          <xyz>0 1 0</xyz>
+        <limit>
+          <lower>-0.523599</lower>
+          <upper>0.523599</upper>
+        </limit>
+          
+          <dynamics>
+            <damping>0.002</damping>
+            <friction>0.0</friction>
+          </dynamics>
+        </axis>
+        <axis2>
+          <xyz>0 0 1</xyz>
+        <limit>
+          <lower>-0.523599</lower>
+          <upper>0.523599</upper>
+        </limit>
+          
+          <dynamics>
+            <damping>0.002</damping>
+            <friction>0.0</friction>
+          </dynamics>
+        </axis2>
+        
+      </joint>
+
+      <link name="segment_16">
+        <pose>0.623415 0.000000 0.547853 0 -1.056533 0.000000</pose>
+        <enable_wind>false</enable_wind>
+        <self_collide>false</self_collide>
+
+        <visual name="visual">
+          <pose>0.030000 0 0 0 1.5708 0</pose>
+          <geometry><cylinder><radius>0.003</radius><length>0.060000</length></cylinder></geometry>
+          <material>
+            <ambient>0 0 0 1</ambient>
+            <diffuse>0 0 0 1</diffuse>
+          </material>
+        </visual>
+        <collision name="collision">
+          <pose>0.030000 0 0 0 1.5708 0</pose>
+          <geometry><cylinder><radius>0.0015</radius><length>0.036000</length></cylinder></geometry>
+        </collision>
+
+        <inertial>
+          <pose>0.030000 0 0 0 0 0</pose>
+          <mass>0.002399999999999989</mass>
+          <inertia>
+            <ixx>1e-05</ixx><ixy>0</ixy><ixz>0</ixz>
+            <iyy>1e-05</iyy><iyz>0</iyz><izz>1e-05</izz>
+          </inertia>
+        </inertial>
+      </link>
+    
+      <joint name="joint_16" type="universal">
+        <parent>segment_15</parent>
+        <child>segment_16</child>
+        <pose>0 0 0 0 0 0</pose>
+        <axis>
+          <xyz>0 1 0</xyz>
+        <limit>
+          <lower>-0.523599</lower>
+          <upper>0.523599</upper>
+        </limit>
+          
+          <dynamics>
+            <damping>0.002</damping>
+            <friction>0.0</friction>
+          </dynamics>
+        </axis>
+        <axis2>
+          <xyz>0 0 1</xyz>
+        <limit>
+          <lower>-0.523599</lower>
+          <upper>0.523599</upper>
+        </limit>
+          
+          <dynamics>
+            <damping>0.002</damping>
+            <friction>0.0</friction>
+          </dynamics>
+        </axis2>
+        
+      </joint>
+
+      <link name="segment_17">
+        <pose>0.652929 0.000000 0.600092 0 -1.024471 0.000000</pose>
+        <enable_wind>false</enable_wind>
+        <self_collide>false</self_collide>
+
+        <visual name="visual">
+          <pose>0.030000 0 0 0 1.5708 0</pose>
+          <geometry><cylinder><radius>0.003</radius><length>0.060000</length></cylinder></geometry>
+          <material>
+            <ambient>0 0 0 1</ambient>
+            <diffuse>0 0 0 1</diffuse>
+          </material>
+        </visual>
+        <collision name="collision">
+          <pose>0.030000 0 0 0 1.5708 0</pose>
+          <geometry><cylinder><radius>0.0015</radius><length>0.036000</length></cylinder></geometry>
+        </collision>
+
+        <inertial>
+          <pose>0.030000 0 0 0 0 0</pose>
+          <mass>0.002399999999999999</mass>
+          <inertia>
+            <ixx>1e-05</ixx><ixy>0</ixy><ixz>0</ixz>
+            <iyy>1e-05</iyy><iyz>0</iyz><izz>1e-05</izz>
+          </inertia>
+        </inertial>
+      </link>
+    
+      <joint name="joint_17" type="universal">
+        <parent>segment_16</parent>
+        <child>segment_17</child>
+        <pose>0 0 0 0 0 0</pose>
+        <axis>
+          <xyz>0 1 0</xyz>
+        <limit>
+          <lower>-0.523599</lower>
+          <upper>0.523599</upper>
+        </limit>
+          
+          <dynamics>
+            <damping>0.002</damping>
+            <friction>0.0</friction>
+          </dynamics>
+        </axis>
+        <axis2>
+          <xyz>0 0 1</xyz>
+        <limit>
+          <lower>-0.523599</lower>
+          <upper>0.523599</upper>
+        </limit>
+          
+          <dynamics>
+            <damping>0.002</damping>
+            <friction>0.0</friction>
+          </dynamics>
+        </axis2>
+        
+      </joint>
+
+      <link name="segment_18">
+        <pose>0.684102 0.000000 0.651358 0 -0.970626 0.000000</pose>
+        <enable_wind>false</enable_wind>
+        <self_collide>false</self_collide>
+
+        <visual name="visual">
+          <pose>0.030000 0 0 0 1.5708 0</pose>
+          <geometry><cylinder><radius>0.003</radius><length>0.060000</length></cylinder></geometry>
+          <material>
+            <ambient>0 0 0 1</ambient>
+            <diffuse>0 0 0 1</diffuse>
+          </material>
+        </visual>
+        <collision name="collision">
+          <pose>0.030000 0 0 0 1.5708 0</pose>
+          <geometry><cylinder><radius>0.0015</radius><length>0.036000</length></cylinder></geometry>
+        </collision>
+
+        <inertial>
+          <pose>0.030000 0 0 0 0 0</pose>
+          <mass>0.0023999999999999933</mass>
+          <inertia>
+            <ixx>1e-05</ixx><ixy>0</ixy><ixz>0</ixz>
+            <iyy>1e-05</iyy><iyz>0</iyz><izz>1e-05</izz>
+          </inertia>
+        </inertial>
+      </link>
+    
+      <joint name="joint_18" type="universal">
+        <parent>segment_17</parent>
+        <child>segment_18</child>
+        <pose>0 0 0 0 0 0</pose>
+        <axis>
+          <xyz>0 1 0</xyz>
+        <limit>
+          <lower>-0.523599</lower>
+          <upper>0.523599</upper>
+        </limit>
+          
+          <dynamics>
+            <damping>0.002</damping>
+            <friction>0.0</friction>
+          </dynamics>
+        </axis>
+        <axis2>
+          <xyz>0 0 1</xyz>
+        <limit>
+          <lower>-0.523599</lower>
+          <upper>0.523599</upper>
+        </limit>
+          
+          <dynamics>
+            <damping>0.002</damping>
+            <friction>0.0</friction>
+          </dynamics>
+        </axis2>
+        
+      </joint>
+
+      <link name="segment_19">
+        <pose>0.717989 0.000000 0.700873 0 -0.877873 0.000000</pose>
+        <enable_wind>false</enable_wind>
+        <self_collide>false</self_collide>
+
+        <visual name="visual">
+          <pose>0.030000 0 0 0 1.5708 0</pose>
+          <geometry><cylinder><radius>0.003</radius><length>0.060000</length></cylinder></geometry>
+          <material>
+            <ambient>0 0 0 1</ambient>
+            <diffuse>0 0 0 1</diffuse>
+          </material>
+        </visual>
+        <collision name="collision">
+          <pose>0.030000 0 0 0 1.5708 0</pose>
+          <geometry><cylinder><radius>0.0015</radius><length>0.036000</length></cylinder></geometry>
+        </collision>
+
+        <inertial>
+          <pose>0.030000 0 0 0 0 0</pose>
+          <mass>0.0024000000000000007</mass>
+          <inertia>
+            <ixx>1e-05</ixx><ixy>0</ixy><ixz>0</ixz>
+            <iyy>1e-05</iyy><iyz>0</iyz><izz>1e-05</izz>
+          </inertia>
+        </inertial>
+      </link>
+    
+      <joint name="joint_19" type="universal">
+        <parent>segment_18</parent>
+        <child>segment_19</child>
+        <pose>0 0 0 0 0 0</pose>
+        <axis>
+          <xyz>0 1 0</xyz>
+        <limit>
+          <lower>-0.523599</lower>
+          <upper>0.523599</upper>
+        </limit>
+          
+          <dynamics>
+            <damping>0.002</damping>
+            <friction>0.0</friction>
+          </dynamics>
+        </axis>
+        <axis2>
+          <xyz>0 0 1</xyz>
+        <limit>
+          <lower>-0.523599</lower>
+          <upper>0.523599</upper>
+        </limit>
+          
+          <dynamics>
+            <damping>0.002</damping>
+            <friction>0.0</friction>
+          </dynamics>
+        </axis2>
+        
+      </joint>
+
+      <link name="segment_20">
+        <pose>0.756316 0.000000 0.747036 0 -0.703540 0.000000</pose>
+        <enable_wind>false</enable_wind>
+        <self_collide>false</self_collide>
+
+        <visual name="visual">
+          <pose>0.030000 0 0 0 1.5708 0</pose>
+          <geometry><cylinder><radius>0.003</radius><length>0.060000</length></cylinder></geometry>
+          <material>
+            <ambient>0 0 0 1</ambient>
+            <diffuse>0 0 0 1</diffuse>
+          </material>
+        </visual>
+        <collision name="collision">
+          <pose>0.030000 0 0 0 1.5708 0</pose>
+          <geometry><cylinder><radius>0.0015</radius><length>0.036000</length></cylinder></geometry>
+        </collision>
+
+        <inertial>
+          <pose>0.030000 0 0 0 0 0</pose>
+          <mass>0.0024000000000000076</mass>
+          <inertia>
+            <ixx>1e-05</ixx><ixy>0</ixy><ixz>0</ixz>
+            <iyy>1e-05</iyy><iyz>0</iyz><izz>1e-05</izz>
+          </inertia>
+        </inertial>
+      </link>
+    
+      <joint name="joint_20" type="universal">
+        <parent>segment_19</parent>
+        <child>segment_20</child>
+        <pose>0 0 0 0 0 0</pose>
+        <axis>
+          <xyz>0 1 0</xyz>
+        <limit>
+          <lower>-0.523599</lower>
+          <upper>0.523599</upper>
+        </limit>
+          
+          <dynamics>
+            <damping>0.002</damping>
+            <friction>0.0</friction>
+          </dynamics>
+        </axis>
+        <axis2>
+          <xyz>0 0 1</xyz>
+        <limit>
+          <lower>-0.523599</lower>
+          <upper>0.523599</upper>
+        </limit>
+          
+          <dynamics>
+            <damping>0.002</damping>
+            <friction>0.0</friction>
+          </dynamics>
+        </axis2>
+        
+      </joint>
+
+      <link name="segment_21">
+        <pose>0.802070 0.000000 0.785851 0 -0.347319 0.000000</pose>
+        <enable_wind>false</enable_wind>
+        <self_collide>false</self_collide>
+
+        <visual name="visual">
+          <pose>0.030000 0 0 0 1.5708 0</pose>
+          <geometry><cylinder><radius>0.003</radius><length>0.060000</length></cylinder></geometry>
+          <material>
+            <ambient>0 0 0 1</ambient>
+            <diffuse>0 0 0 1</diffuse>
+          </material>
+        </visual>
+        <collision name="collision">
+          <pose>0.030000 0 0 0 1.5708 0</pose>
+          <geometry><cylinder><radius>0.0015</radius><length>0.036000</length></cylinder></geometry>
+        </collision>
+
+        <inertial>
+          <pose>0.030000 0 0 0 0 0</pose>
+          <mass>0.0024</mass>
+          <inertia>
+            <ixx>1e-05</ixx><ixy>0</ixy><ixz>0</ixz>
+            <iyy>1e-05</iyy><iyz>0</iyz><izz>1e-05</izz>
+          </inertia>
+        </inertial>
+      </link>
+    
+      <joint name="joint_21" type="universal">
+        <parent>segment_20</parent>
+        <child>segment_21</child>
+        <pose>0 0 0 0 0 0</pose>
+        <axis>
+          <xyz>0 1 0</xyz>
+        <limit>
+          <lower>-0.523599</lower>
+          <upper>0.523599</upper>
+        </limit>
+          
+          <dynamics>
+            <damping>0.002</damping>
+            <friction>0.0</friction>
+          </dynamics>
+        </axis>
+        <axis2>
+          <xyz>0 0 1</xyz>
+        <limit>
+          <lower>-0.523599</lower>
+          <upper>0.523599</upper>
+        </limit>
+          
+          <dynamics>
+            <damping>0.002</damping>
+            <friction>0.0</friction>
+          </dynamics>
+        </axis2>
+        
+      </joint>
+
+      <link name="segment_22">
+        <pose>0.858487 0.000000 0.806274 0 0.203308 0.000000</pose>
+        <enable_wind>false</enable_wind>
+        <self_collide>false</self_collide>
+
+        <visual name="visual">
+          <pose>0.030000 0 0 0 1.5708 0</pose>
+          <geometry><cylinder><radius>0.003</radius><length>0.060000</length></cylinder></geometry>
+          <material>
+            <ambient>0 0 0 1</ambient>
+            <diffuse>0 0 0 1</diffuse>
+          </material>
+        </visual>
+        <collision name="collision">
+          <pose>0.030000 0 0 0 1.5708 0</pose>
+          <geometry><cylinder><radius>0.0015</radius><length>0.036000</length></cylinder></geometry>
+        </collision>
+
+        <inertial>
+          <pose>0.030000 0 0 0 0 0</pose>
+          <mass>0.002399999999999999</mass>
+          <inertia>
+            <ixx>1e-05</ixx><ixy>0</ixy><ixz>0</ixz>
+            <iyy>1e-05</iyy><iyz>0</iyz><izz>1e-05</izz>
+          </inertia>
+        </inertial>
+      </link>
+    
+      <joint name="joint_22" type="universal">
+        <parent>segment_21</parent>
+        <child>segment_22</child>
+        <pose>0 0 0 0 0 0</pose>
+        <axis>
+          <xyz>0 1 0</xyz>
+        <limit>
+          <lower>-0.523599</lower>
+          <upper>0.523599</upper>
+        </limit>
+          
+          <dynamics>
+            <damping>0.002</damping>
+            <friction>0.0</friction>
+          </dynamics>
+        </axis>
+        <axis2>
+          <xyz>0 0 1</xyz>
+        <limit>
+          <lower>-0.523599</lower>
+          <upper>0.523599</upper>
+        </limit>
+          
+          <dynamics>
+            <damping>0.002</damping>
+            <friction>0.0</friction>
+          </dynamics>
+        </axis2>
+        
+      </joint>
+
+      <link name="segment_23">
+        <pose>0.917251 0.000000 0.794159 0 0.614332 0.000000</pose>
+        <enable_wind>false</enable_wind>
+        <self_collide>false</self_collide>
+
+        <visual name="visual">
+          <pose>0.030000 0 0 0 1.5708 0</pose>
+          <geometry><cylinder><radius>0.003</radius><length>0.060000</length></cylinder></geometry>
+          <material>
+            <ambient>0 0 0 1</ambient>
+            <diffuse>0 0 0 1</diffuse>
+          </material>
+        </visual>
+        <collision name="collision">
+          <pose>0.030000 0 0 0 1.5708 0</pose>
+          <geometry><cylinder><radius>0.0015</radius><length>0.036000</length></cylinder></geometry>
+        </collision>
+
+        <inertial>
+          <pose>0.030000 0 0 0 0 0</pose>
+          <mass>0.002399999999999997</mass>
+          <inertia>
+            <ixx>1e-05</ixx><ixy>0</ixy><ixz>0</ixz>
+            <iyy>1e-05</iyy><iyz>0</iyz><izz>1e-05</izz>
+          </inertia>
+        </inertial>
+      </link>
+    
+      <joint name="joint_23" type="universal">
+        <parent>segment_22</parent>
+        <child>segment_23</child>
+        <pose>0 0 0 0 0 0</pose>
+        <axis>
+          <xyz>0 1 0</xyz>
+        <limit>
+          <lower>-0.523599</lower>
+          <upper>0.523599</upper>
+        </limit>
+          
+          <dynamics>
+            <damping>0.002</damping>
+            <friction>0.0</friction>
+          </dynamics>
+        </axis>
+        <axis2>
+          <xyz>0 0 1</xyz>
+        <limit>
+          <lower>-0.523599</lower>
+          <upper>0.523599</upper>
+        </limit>
+          
+          <dynamics>
+            <damping>0.002</damping>
+            <friction>0.0</friction>
+          </dynamics>
+        </axis2>
+        
+      </joint>
+
+      <link name="segment_24">
+        <pose>0.966281 0.000000 0.759574 0 0.815964 0.000000</pose>
+        <enable_wind>false</enable_wind>
+        <self_collide>false</self_collide>
+
+        <visual name="visual">
+          <pose>0.030000 0 0 0 1.5708 0</pose>
+          <geometry><cylinder><radius>0.003</radius><length>0.060000</length></cylinder></geometry>
+          <material>
+            <ambient>0 0 0 1</ambient>
+            <diffuse>0 0 0 1</diffuse>
+          </material>
+        </visual>
+        <collision name="collision">
+          <pose>0.030000 0 0 0 1.5708 0</pose>
+          <geometry><cylinder><radius>0.0015</radius><length>0.036000</length></cylinder></geometry>
+        </collision>
+
+        <inertial>
+          <pose>0.030000 0 0 0 0 0</pose>
+          <mass>0.0024000000000000093</mass>
+          <inertia>
+            <ixx>1e-05</ixx><ixy>0</ixy><ixz>0</ixz>
+            <iyy>1e-05</iyy><iyz>0</iyz><izz>1e-05</izz>
+          </inertia>
+        </inertial>
+      </link>
+    
+      <joint name="joint_24" type="universal">
+        <parent>segment_23</parent>
+        <child>segment_24</child>
+        <pose>0 0 0 0 0 0</pose>
+        <axis>
+          <xyz>0 1 0</xyz>
+        <limit>
+          <lower>-0.523599</lower>
+          <upper>0.523599</upper>
+        </limit>
+          
+          <dynamics>
+            <damping>0.002</damping>
+            <friction>0.0</friction>
+          </dynamics>
+        </axis>
+        <axis2>
+          <xyz>0 0 1</xyz>
+        <limit>
+          <lower>-0.523599</lower>
+          <upper>0.523599</upper>
+        </limit>
+          
+          <dynamics>
+            <damping>0.002</damping>
+            <friction>0.0</friction>
+          </dynamics>
+        </axis2>
+        
+      </joint>
+
+      <link name="segment_25">
+        <pose>1.007391 0.000000 0.715871 0 0.918156 0.000000</pose>
+        <enable_wind>false</enable_wind>
+        <self_collide>false</self_collide>
+
+        <visual name="visual">
+          <pose>0.030000 0 0 0 1.5708 0</pose>
+          <geometry><cylinder><radius>0.003</radius><length>0.060000</length></cylinder></geometry>
+          <material>
+            <ambient>0 0 0 1</ambient>
+            <diffuse>0 0 0 1</diffuse>
+          </material>
+        </visual>
+        <collision name="collision">
+          <pose>0.030000 0 0 0 1.5708 0</pose>
+          <geometry><cylinder><radius>0.0015</radius><length>0.036000</length></cylinder></geometry>
+        </collision>
+
+        <inertial>
+          <pose>0.030000 0 0 0 0 0</pose>
+          <mass>0.0024000000000000145</mass>
+          <inertia>
+            <ixx>1e-05</ixx><ixy>0</ixy><ixz>0</ixz>
+            <iyy>1e-05</iyy><iyz>0</iyz><izz>1e-05</izz>
+          </inertia>
+        </inertial>
+      </link>
+    
+      <joint name="joint_25" type="universal">
+        <parent>segment_24</parent>
+        <child>segment_25</child>
+        <pose>0 0 0 0 0 0</pose>
+        <axis>
+          <xyz>0 1 0</xyz>
+        <limit>
+          <lower>-0.523599</lower>
+          <upper>0.523599</upper>
+        </limit>
+          
+          <dynamics>
+            <damping>0.002</damping>
+            <friction>0.0</friction>
+          </dynamics>
+        </axis>
+        <axis2>
+          <xyz>0 0 1</xyz>
+        <limit>
+          <lower>-0.523599</lower>
+          <upper>0.523599</upper>
+        </limit>
+          
+          <dynamics>
+            <damping>0.002</damping>
+            <friction>0.0</friction>
+          </dynamics>
+        </axis2>
+        
+      </joint>
+
+      <link name="segment_26">
+        <pose>1.043828 0.000000 0.668202 0 0.973835 0.000000</pose>
+        <enable_wind>false</enable_wind>
+        <self_collide>false</self_collide>
+
+        <visual name="visual">
+          <pose>0.030000 0 0 0 1.5708 0</pose>
+          <geometry><cylinder><radius>0.003</radius><length>0.060000</length></cylinder></geometry>
+          <material>
+            <ambient>0 0 0 1</ambient>
+            <diffuse>0 0 0 1</diffuse>
+          </material>
+        </visual>
+        <collision name="collision">
+          <pose>0.030000 0 0 0 1.5708 0</pose>
+          <geometry><cylinder><radius>0.0015</radius><length>0.036000</length></cylinder></geometry>
+        </collision>
+
+        <inertial>
+          <pose>0.030000 0 0 0 0 0</pose>
+          <mass>0.0024000000000000076</mass>
+          <inertia>
+            <ixx>1e-05</ixx><ixy>0</ixy><ixz>0</ixz>
+            <iyy>1e-05</iyy><iyz>0</iyz><izz>1e-05</izz>
+          </inertia>
+        </inertial>
+      </link>
+    
+      <joint name="joint_26" type="universal">
+        <parent>segment_25</parent>
+        <child>segment_26</child>
+        <pose>0 0 0 0 0 0</pose>
+        <axis>
+          <xyz>0 1 0</xyz>
+        <limit>
+          <lower>-0.523599</lower>
+          <upper>0.523599</upper>
+        </limit>
+          
+          <dynamics>
+            <damping>0.002</damping>
+            <friction>0.0</friction>
+          </dynamics>
+        </axis>
+        <axis2>
+          <xyz>0 0 1</xyz>
+        <limit>
+          <lower>-0.523599</lower>
+          <upper>0.523599</upper>
+        </limit>
+          
+          <dynamics>
+            <damping>0.002</damping>
+            <friction>0.0</friction>
+          </dynamics>
+        </axis2>
+        
+      </joint>
+
+      <link name="segment_27">
+        <pose>1.077556 0.000000 0.618579 0 1.003592 0.000000</pose>
+        <enable_wind>false</enable_wind>
+        <self_collide>false</self_collide>
+
+        <visual name="visual">
+          <pose>0.030000 0 0 0 1.5708 0</pose>
+          <geometry><cylinder><radius>0.003</radius><length>0.060000</length></cylinder></geometry>
+          <material>
+            <ambient>0 0 0 1</ambient>
+            <diffuse>0 0 0 1</diffuse>
+          </material>
+        </visual>
+        <collision name="collision">
+          <pose>0.030000 0 0 0 1.5708 0</pose>
+          <geometry><cylinder><radius>0.0015</radius><length>0.036000</length></cylinder></geometry>
+        </collision>
+
+        <inertial>
+          <pose>0.030000 0 0 0 0 0</pose>
+          <mass>0.002399999999999982</mass>
+          <inertia>
+            <ixx>1e-05</ixx><ixy>0</ixy><ixz>0</ixz>
+            <iyy>1e-05</iyy><iyz>0</iyz><izz>1e-05</izz>
+          </inertia>
+        </inertial>
+      </link>
+    
+      <joint name="joint_27" type="universal">
+        <parent>segment_26</parent>
+        <child>segment_27</child>
+        <pose>0 0 0 0 0 0</pose>
+        <axis>
+          <xyz>0 1 0</xyz>
+        <limit>
+          <lower>-0.523599</lower>
+          <upper>0.523599</upper>
+        </limit>
+          
+          <dynamics>
+            <damping>0.002</damping>
+            <friction>0.0</friction>
+          </dynamics>
+        </axis>
+        <axis2>
+          <xyz>0 0 1</xyz>
+        <limit>
+          <lower>-0.523599</lower>
+          <upper>0.523599</upper>
+        </limit>
+          
+          <dynamics>
+            <damping>0.002</damping>
+            <friction>0.0</friction>
+          </dynamics>
+        </axis2>
+        
+      </joint>
+
+      <link name="segment_28">
+        <pose>1.109793 0.000000 0.567975 0 1.016083 0.000000</pose>
+        <enable_wind>false</enable_wind>
+        <self_collide>false</self_collide>
+
+        <visual name="visual">
+          <pose>0.030000 0 0 0 1.5708 0</pose>
+          <geometry><cylinder><radius>0.003</radius><length>0.060000</length></cylinder></geometry>
+          <material>
+            <ambient>0 0 0 1</ambient>
+            <diffuse>0 0 0 1</diffuse>
+          </material>
+        </visual>
+        <collision name="collision">
+          <pose>0.030000 0 0 0 1.5708 0</pose>
+          <geometry><cylinder><radius>0.0015</radius><length>0.036000</length></cylinder></geometry>
+        </collision>
+
+        <inertial>
+          <pose>0.030000 0 0 0 0 0</pose>
+          <mass>0.0023999999999999855</mass>
+          <inertia>
+            <ixx>1e-05</ixx><ixy>0</ixy><ixz>0</ixz>
+            <iyy>1e-05</iyy><iyz>0</iyz><izz>1e-05</izz>
+          </inertia>
+        </inertial>
+      </link>
+    
+      <joint name="joint_28" type="universal">
+        <parent>segment_27</parent>
+        <child>segment_28</child>
+        <pose>0 0 0 0 0 0</pose>
+        <axis>
+          <xyz>0 1 0</xyz>
+        <limit>
+          <lower>-0.523599</lower>
+          <upper>0.523599</upper>
+        </limit>
+          
+          <dynamics>
+            <damping>0.002</damping>
+            <friction>0.0</friction>
+          </dynamics>
+        </axis>
+        <axis2>
+          <xyz>0 0 1</xyz>
+        <limit>
+          <lower>-0.523599</lower>
+          <upper>0.523599</upper>
+        </limit>
+          
+          <dynamics>
+            <damping>0.002</damping>
+            <friction>0.0</friction>
+          </dynamics>
+        </axis2>
+        
+      </joint>
+
+      <link name="segment_29">
+        <pose>1.141395 0.000000 0.516972 0 1.014890 0.000000</pose>
+        <enable_wind>false</enable_wind>
+        <self_collide>false</self_collide>
+
+        <visual name="visual">
+          <pose>0.030000 0 0 0 1.5708 0</pose>
+          <geometry><cylinder><radius>0.003</radius><length>0.060000</length></cylinder></geometry>
+          <material>
+            <ambient>0 0 0 1</ambient>
+            <diffuse>0 0 0 1</diffuse>
+          </material>
+        </visual>
+        <collision name="collision">
+          <pose>0.030000 0 0 0 1.5708 0</pose>
+          <geometry><cylinder><radius>0.0015</radius><length>0.036000</length></cylinder></geometry>
+        </collision>
+
+        <inertial>
+          <pose>0.030000 0 0 0 0 0</pose>
+          <mass>0.0024000000000000184</mass>
+          <inertia>
+            <ixx>1e-05</ixx><ixy>0</ixy><ixz>0</ixz>
+            <iyy>1e-05</iyy><iyz>0</iyz><izz>1e-05</izz>
+          </inertia>
+        </inertial>
+      </link>
+    
+      <joint name="joint_29" type="universal">
+        <parent>segment_28</parent>
+        <child>segment_29</child>
+        <pose>0 0 0 0 0 0</pose>
+        <axis>
+          <xyz>0 1 0</xyz>
+        <limit>
+          <lower>-0.523599</lower>
+          <upper>0.523599</upper>
+        </limit>
+          
+          <dynamics>
+            <damping>0.002</damping>
+            <friction>0.0</friction>
+          </dynamics>
+        </axis>
+        <axis2>
+          <xyz>0 0 1</xyz>
+        <limit>
+          <lower>-0.523599</lower>
+          <upper>0.523599</upper>
+        </limit>
+          
+          <dynamics>
+            <damping>0.002</damping>
+            <friction>0.0</friction>
+          </dynamics>
+        </axis2>
+        
+      </joint>
+
+      <link name="segment_30">
+        <pose>1.173057 0.000000 0.466006 0 1.000850 0.000000</pose>
+        <enable_wind>false</enable_wind>
+        <self_collide>false</self_collide>
+
+        <visual name="visual">
+          <pose>0.030000 0 0 0 1.5708 0</pose>
+          <geometry><cylinder><radius>0.003</radius><length>0.060000</length></cylinder></geometry>
+          <material>
+            <ambient>0 0 0 1</ambient>
+            <diffuse>0 0 0 1</diffuse>
+          </material>
+        </visual>
+        <collision name="collision">
+          <pose>0.030000 0 0 0 1.5708 0</pose>
+          <geometry><cylinder><radius>0.0015</radius><length>0.036000</length></cylinder></geometry>
+        </collision>
+
+        <inertial>
+          <pose>0.030000 0 0 0 0 0</pose>
+          <mass>0.002399999999999997</mass>
+          <inertia>
+            <ixx>1e-05</ixx><ixy>0</ixy><ixz>0</ixz>
+            <iyy>1e-05</iyy><iyz>0</iyz><izz>1e-05</izz>
+          </inertia>
+        </inertial>
+      </link>
+    
+      <joint name="joint_30" type="universal">
+        <parent>segment_29</parent>
+        <child>segment_30</child>
+        <pose>0 0 0 0 0 0</pose>
+        <axis>
+          <xyz>0 1 0</xyz>
+        <limit>
+          <lower>-0.523599</lower>
+          <upper>0.523599</upper>
+        </limit>
+          
+          <dynamics>
+            <damping>0.002</damping>
+            <friction>0.0</friction>
+          </dynamics>
+        </axis>
+        <axis2>
+          <xyz>0 0 1</xyz>
+        <limit>
+          <lower>-0.523599</lower>
+          <upper>0.523599</upper>
+        </limit>
+          
+          <dynamics>
+            <damping>0.002</damping>
+            <friction>0.0</friction>
+          </dynamics>
+        </axis2>
+        
+      </joint>
+
+      <link name="segment_31">
+        <pose>1.205433 0.000000 0.415491 0 0.972743 0.000000</pose>
+        <enable_wind>false</enable_wind>
+        <self_collide>false</self_collide>
+
+        <visual name="visual">
+          <pose>0.030000 0 0 0 1.5708 0</pose>
+          <geometry><cylinder><radius>0.003</radius><length>0.060000</length></cylinder></geometry>
+          <material>
+            <ambient>0 0 0 1</ambient>
+            <diffuse>0 0 0 1</diffuse>
+          </material>
+        </visual>
+        <collision name="collision">
+          <pose>0.030000 0 0 0 1.5708 0</pose>
+          <geometry><cylinder><radius>0.0015</radius><length>0.036000</length></cylinder></geometry>
+        </collision>
+
+        <inertial>
+          <pose>0.030000 0 0 0 0 0</pose>
+          <mass>0.0024000000000000007</mass>
+          <inertia>
+            <ixx>1e-05</ixx><ixy>0</ixy><ixz>0</ixz>
+            <iyy>1e-05</iyy><iyz>0</iyz><izz>1e-05</izz>
+          </inertia>
+        </inertial>
+      </link>
+    
+      <joint name="joint_31" type="universal">
+        <parent>segment_30</parent>
+        <child>segment_31</child>
+        <pose>0 0 0 0 0 0</pose>
+        <axis>
+          <xyz>0 1 0</xyz>
+        <limit>
+          <lower>-0.523599</lower>
+          <upper>0.523599</upper>
+        </limit>
+          
+          <dynamics>
+            <damping>0.002</damping>
+            <friction>0.0</friction>
+          </dynamics>
+        </axis>
+        <axis2>
+          <xyz>0 0 1</xyz>
+        <limit>
+          <lower>-0.523599</lower>
+          <upper>0.523599</upper>
+        </limit>
+          
+          <dynamics>
+            <damping>0.002</damping>
+            <friction>0.0</friction>
+          </dynamics>
+        </axis2>
+        
+      </joint>
+
+      <link name="segment_32">
+        <pose>1.239215 0.000000 0.365905 0 0.927193 0.000000</pose>
+        <enable_wind>false</enable_wind>
+        <self_collide>false</self_collide>
+
+        <visual name="visual">
+          <pose>0.030000 0 0 0 1.5708 0</pose>
+          <geometry><cylinder><radius>0.003</radius><length>0.060000</length></cylinder></geometry>
+          <material>
+            <ambient>0 0 0 1</ambient>
+            <diffuse>0 0 0 1</diffuse>
+          </material>
+        </visual>
+        <collision name="collision">
+          <pose>0.030000 0 0 0 1.5708 0</pose>
+          <geometry><cylinder><radius>0.0015</radius><length>0.036000</length></cylinder></geometry>
+        </collision>
+
+        <inertial>
+          <pose>0.030000 0 0 0 0 0</pose>
+          <mass>0.002399999999999999</mass>
+          <inertia>
+            <ixx>1e-05</ixx><ixy>0</ixy><ixz>0</ixz>
+            <iyy>1e-05</iyy><iyz>0</iyz><izz>1e-05</izz>
+          </inertia>
+        </inertial>
+      </link>
+    
+      <joint name="joint_32" type="universal">
+        <parent>segment_31</parent>
+        <child>segment_32</child>
+        <pose>0 0 0 0 0 0</pose>
+        <axis>
+          <xyz>0 1 0</xyz>
+        <limit>
+          <lower>-0.523599</lower>
+          <upper>0.523599</upper>
+        </limit>
+          
+          <dynamics>
+            <damping>0.002</damping>
+            <friction>0.0</friction>
+          </dynamics>
+        </axis>
+        <axis2>
+          <xyz>0 0 1</xyz>
+        <limit>
+          <lower>-0.523599</lower>
+          <upper>0.523599</upper>
+        </limit>
+          
+          <dynamics>
+            <damping>0.002</damping>
+            <friction>0.0</friction>
+          </dynamics>
+        </axis2>
+        
+      </joint>
+
+      <link name="segment_33">
+        <pose>1.275220 0.000000 0.317908 0 0.858066 0.000000</pose>
+        <enable_wind>false</enable_wind>
+        <self_collide>false</self_collide>
+
+        <visual name="visual">
+          <pose>0.030000 0 0 0 1.5708 0</pose>
+          <geometry><cylinder><radius>0.003</radius><length>0.060000</length></cylinder></geometry>
+          <material>
+            <ambient>0 0 0 1</ambient>
+            <diffuse>0 0 0 1</diffuse>
+          </material>
+        </visual>
+        <collision name="collision">
+          <pose>0.030000 0 0 0 1.5708 0</pose>
+          <geometry><cylinder><radius>0.0015</radius><length>0.036000</length></cylinder></geometry>
+        </collision>
+
+        <inertial>
+          <pose>0.030000 0 0 0 0 0</pose>
+          <mass>0.0024000000000000063</mass>
+          <inertia>
+            <ixx>1e-05</ixx><ixy>0</ixy><ixz>0</ixz>
+            <iyy>1e-05</iyy><iyz>0</iyz><izz>1e-05</izz>
+          </inertia>
+        </inertial>
+      </link>
+    
+      <joint name="joint_33" type="universal">
+        <parent>segment_32</parent>
+        <child>segment_33</child>
+        <pose>0 0 0 0 0 0</pose>
+        <axis>
+          <xyz>0 1 0</xyz>
+        <limit>
+          <lower>-0.523599</lower>
+          <upper>0.523599</upper>
+        </limit>
+          
+          <dynamics>
+            <damping>0.002</damping>
+            <friction>0.0</friction>
+          </dynamics>
+        </axis>
+        <axis2>
+          <xyz>0 0 1</xyz>
+        <limit>
+          <lower>-0.523599</lower>
+          <upper>0.523599</upper>
+        </limit>
+          
+          <dynamics>
+            <damping>0.002</damping>
+            <friction>0.0</friction>
+          </dynamics>
+        </axis2>
+        
+      </joint>
+
+      <link name="segment_34">
+        <pose>1.314454 0.000000 0.272514 0 0.755999 0.000000</pose>
+        <enable_wind>false</enable_wind>
+        <self_collide>false</self_collide>
+
+        <visual name="visual">
+          <pose>0.030000 0 0 0 1.5708 0</pose>
+          <geometry><cylinder><radius>0.003</radius><length>0.060000</length></cylinder></geometry>
+          <material>
+            <ambient>0 0 0 1</ambient>
+            <diffuse>0 0 0 1</diffuse>
+          </material>
+        </visual>
+        <collision name="collision">
+          <pose>0.030000 0 0 0 1.5708 0</pose>
+          <geometry><cylinder><radius>0.0015</radius><length>0.036000</length></cylinder></geometry>
+        </collision>
+
+        <inertial>
+          <pose>0.030000 0 0 0 0 0</pose>
+          <mass>0.002400000000000008</mass>
+          <inertia>
+            <ixx>1e-05</ixx><ixy>0</ixy><ixz>0</ixz>
+            <iyy>1e-05</iyy><iyz>0</iyz><izz>1e-05</izz>
+          </inertia>
+        </inertial>
+      </link>
+    
+      <joint name="joint_34" type="universal">
+        <parent>segment_33</parent>
+        <child>segment_34</child>
+        <pose>0 0 0 0 0 0</pose>
+        <axis>
+          <xyz>0 1 0</xyz>
+        <limit>
+          <lower>-0.523599</lower>
+          <upper>0.523599</upper>
+        </limit>
+          
+          <dynamics>
+            <damping>0.002</damping>
+            <friction>0.0</friction>
+          </dynamics>
+        </axis>
+        <axis2>
+          <xyz>0 0 1</xyz>
+        <limit>
+          <lower>-0.523599</lower>
+          <upper>0.523599</upper>
+        </limit>
+          
+          <dynamics>
+            <damping>0.002</damping>
+            <friction>0.0</friction>
+          </dynamics>
+        </axis2>
+        
+      </joint>
+
+      <link name="segment_35">
+        <pose>1.358109 0.000000 0.231353 0 0.610969 0.000000</pose>
+        <enable_wind>false</enable_wind>
+        <self_collide>false</self_collide>
+
+        <visual name="visual">
+          <pose>0.030000 0 0 0 1.5708 0</pose>
+          <geometry><cylinder><radius>0.003</radius><length>0.060000</length></cylinder></geometry>
+          <material>
+            <ambient>0 0 0 1</ambient>
+            <diffuse>0 0 0 1</diffuse>
+          </material>
+        </visual>
+        <collision name="collision">
+          <pose>0.030000 0 0 0 1.5708 0</pose>
+          <geometry><cylinder><radius>0.0015</radius><length>0.036000</length></cylinder></geometry>
+        </collision>
+
+        <inertial>
+          <pose>0.030000 0 0 0 0 0</pose>
+          <mass>0.0023999999999999902</mass>
+          <inertia>
+            <ixx>1e-05</ixx><ixy>0</ixy><ixz>0</ixz>
+            <iyy>1e-05</iyy><iyz>0</iyz><izz>1e-05</izz>
+          </inertia>
+        </inertial>
+      </link>
+    
+      <joint name="joint_35" type="universal">
+        <parent>segment_34</parent>
+        <child>segment_35</child>
+        <pose>0 0 0 0 0 0</pose>
+        <axis>
+          <xyz>0 1 0</xyz>
+        <limit>
+          <lower>-0.523599</lower>
+          <upper>0.523599</upper>
+        </limit>
+          
+          <dynamics>
+            <damping>0.002</damping>
+            <friction>0.0</friction>
+          </dynamics>
+        </axis>
+        <axis2>
+          <xyz>0 0 1</xyz>
+        <limit>
+          <lower>-0.523599</lower>
+          <upper>0.523599</upper>
+        </limit>
+          
+          <dynamics>
+            <damping>0.002</damping>
+            <friction>0.0</friction>
+          </dynamics>
+        </axis2>
+        
+      </joint>
+
+      <link name="segment_36">
+        <pose>1.407254 0.000000 0.196933 0 0.425387 0.000000</pose>
+        <enable_wind>false</enable_wind>
+        <self_collide>false</self_collide>
+
+        <visual name="visual">
+          <pose>0.030000 0 0 0 1.5708 0</pose>
+          <geometry><cylinder><radius>0.003</radius><length>0.060000</length></cylinder></geometry>
+          <material>
+            <ambient>0 0 0 1</ambient>
+            <diffuse>0 0 0 1</diffuse>
+          </material>
+        </visual>
+        <collision name="collision">
+          <pose>0.030000 0 0 0 1.5708 0</pose>
+          <geometry><cylinder><radius>0.0015</radius><length>0.036000</length></cylinder></geometry>
+        </collision>
+
+        <inertial>
+          <pose>0.030000 0 0 0 0 0</pose>
+          <mass>0.0024000000000000007</mass>
+          <inertia>
+            <ixx>1e-05</ixx><ixy>0</ixy><ixz>0</ixz>
+            <iyy>1e-05</iyy><iyz>0</iyz><izz>1e-05</izz>
+          </inertia>
+        </inertial>
+      </link>
+    
+      <joint name="joint_36" type="universal">
+        <parent>segment_35</parent>
+        <child>segment_36</child>
+        <pose>0 0 0 0 0 0</pose>
+        <axis>
+          <xyz>0 1 0</xyz>
+        <limit>
+          <lower>-0.523599</lower>
+          <upper>0.523599</upper>
+        </limit>
+          
+          <dynamics>
+            <damping>0.002</damping>
+            <friction>0.0</friction>
+          </dynamics>
+        </axis>
+        <axis2>
+          <xyz>0 0 1</xyz>
+        <limit>
+          <lower>-0.523599</lower>
+          <upper>0.523599</upper>
+        </limit>
+          
+          <dynamics>
+            <damping>0.002</damping>
+            <friction>0.0</friction>
+          </dynamics>
+        </axis2>
+        
+      </joint>
+
+      <link name="segment_37">
+        <pose>1.461907 0.000000 0.172172 0 0.234548 0.000000</pose>
+        <enable_wind>false</enable_wind>
+        <self_collide>false</self_collide>
+
+        <visual name="visual">
+          <pose>0.030000 0 0 0 1.5708 0</pose>
+          <geometry><cylinder><radius>0.003</radius><length>0.060000</length></cylinder></geometry>
+          <material>
+            <ambient>0 0 0 1</ambient>
+            <diffuse>0 0 0 1</diffuse>
+          </material>
+        </visual>
+        <collision name="collision">
+          <pose>0.030000 0 0 0 1.5708 0</pose>
+          <geometry><cylinder><radius>0.0015</radius><length>0.036000</length></cylinder></geometry>
+        </collision>
+
+        <inertial>
+          <pose>0.030000 0 0 0 0 0</pose>
+          <mass>0.0024000000000000007</mass>
+          <inertia>
+            <ixx>1e-05</ixx><ixy>0</ixy><ixz>0</ixz>
+            <iyy>1e-05</iyy><iyz>0</iyz><izz>1e-05</izz>
+          </inertia>
+        </inertial>
+      </link>
+    
+      <joint name="joint_37" type="universal">
+        <parent>segment_36</parent>
+        <child>segment_37</child>
+        <pose>0 0 0 0 0 0</pose>
+        <axis>
+          <xyz>0 1 0</xyz>
+        <limit>
+          <lower>-0.523599</lower>
+          <upper>0.523599</upper>
+        </limit>
+          
+          <dynamics>
+            <damping>0.002</damping>
+            <friction>0.0</friction>
+          </dynamics>
+        </axis>
+        <axis2>
+          <xyz>0 0 1</xyz>
+        <limit>
+          <lower>-0.523599</lower>
+          <upper>0.523599</upper>
+        </limit>
+          
+          <dynamics>
+            <damping>0.002</damping>
+            <friction>0.0</friction>
+          </dynamics>
+        </axis2>
+        
+      </joint>
+
+      <link name="segment_38">
+        <pose>1.520264 0.000000 0.158228 0 0.091790 0.000000</pose>
+        <enable_wind>false</enable_wind>
+        <self_collide>false</self_collide>
+
+        <visual name="visual">
+          <pose>0.030000 0 0 0 1.5708 0</pose>
+          <geometry><cylinder><radius>0.003</radius><length>0.060000</length></cylinder></geometry>
+          <material>
+            <ambient>0 0 0 1</ambient>
+            <diffuse>0 0 0 1</diffuse>
+          </material>
+        </visual>
+        <collision name="collision">
+          <pose>0.030000 0 0 0 1.5708 0</pose>
+          <geometry><cylinder><radius>0.0015</radius><length>0.036000</length></cylinder></geometry>
+        </collision>
+
+        <inertial>
+          <pose>0.030000 0 0 0 0 0</pose>
+          <mass>0.0023999999999999924</mass>
+          <inertia>
+            <ixx>1e-05</ixx><ixy>0</ixy><ixz>0</ixz>
+            <iyy>1e-05</iyy><iyz>0</iyz><izz>1e-05</izz>
+          </inertia>
+        </inertial>
+      </link>
+    
+      <joint name="joint_38" type="universal">
+        <parent>segment_37</parent>
+        <child>segment_38</child>
+        <pose>0 0 0 0 0 0</pose>
+        <axis>
+          <xyz>0 1 0</xyz>
+        <limit>
+          <lower>-0.523599</lower>
+          <upper>0.523599</upper>
+        </limit>
+          
+          <dynamics>
+            <damping>0.002</damping>
+            <friction>0.0</friction>
+          </dynamics>
+        </axis>
+        <axis2>
+          <xyz>0 0 1</xyz>
+        <limit>
+          <lower>-0.523599</lower>
+          <upper>0.523599</upper>
+        </limit>
+          
+          <dynamics>
+            <damping>0.002</damping>
+            <friction>0.0</friction>
+          </dynamics>
+        </axis2>
+        
+      </joint>
+
+      <link name="segment_39">
+        <pose>1.580012 0.000000 0.152729 0 0.019707 0.000000</pose>
+        <enable_wind>false</enable_wind>
+        <self_collide>false</self_collide>
+
+        <visual name="visual">
+          <pose>0.030000 0 0 0 1.5708 0</pose>
+          <geometry><cylinder><radius>0.003</radius><length>0.060000</length></cylinder></geometry>
+          <material>
+            <ambient>0 0 0 1</ambient>
+            <diffuse>0 0 0 1</diffuse>
+          </material>
+        </visual>
+        <collision name="collision">
+          <pose>0.030000 0 0 0 1.5708 0</pose>
+          <geometry><cylinder><radius>0.0015</radius><length>0.036000</length></cylinder></geometry>
+        </collision>
+
+        <inertial>
+          <pose>0.030000 0 0 0 0 0</pose>
+          <mass>0.002399999999999996</mass>
+          <inertia>
+            <ixx>1e-05</ixx><ixy>0</ixy><ixz>0</ixz>
+            <iyy>1e-05</iyy><iyz>0</iyz><izz>1e-05</izz>
+          </inertia>
+        </inertial>
+      </link>
+    
+      <joint name="joint_39" type="universal">
+        <parent>segment_38</parent>
+        <child>segment_39</child>
+        <pose>0 0 0 0 0 0</pose>
+        <axis>
+          <xyz>0 1 0</xyz>
+        <limit>
+          <lower>-0.523599</lower>
+          <upper>0.523599</upper>
+        </limit>
+          
+          <dynamics>
+            <damping>0.002</damping>
+            <friction>0.0</friction>
+          </dynamics>
+        </axis>
+        <axis2>
+          <xyz>0 0 1</xyz>
+        <limit>
+          <lower>-0.523599</lower>
+          <upper>0.523599</upper>
+        </limit>
+          
+          <dynamics>
+            <damping>0.002</damping>
+            <friction>0.0</friction>
+          </dynamics>
+        </axis2>
+        
+      </joint>
+
+      <link name="segment_40">
+        <pose>1.640000 0.000000 0.151546 0 0.000770 0.000000</pose>
+        <enable_wind>false</enable_wind>
+        <self_collide>false</self_collide>
+
+        <visual name="visual">
+          <pose>0.030000 0 0 0 1.5708 0</pose>
+          <geometry><cylinder><radius>0.003</radius><length>0.060000</length></cylinder></geometry>
+          <material>
+            <ambient>0 0 0 1</ambient>
+            <diffuse>0 0 0 1</diffuse>
+          </material>
+        </visual>
+        <collision name="collision">
+          <pose>0.030000 0 0 0 1.5708 0</pose>
+          <geometry><cylinder><radius>0.0015</radius><length>0.036000</length></cylinder></geometry>
+        </collision>
+
+        <inertial>
+          <pose>0.030000 0 0 0 0 0</pose>
+          <mass>0.002400000001540675</mass>
+          <inertia>
+            <ixx>1e-05</ixx><ixy>0</ixy><ixz>0</ixz>
+            <iyy>1e-05</iyy><iyz>0</iyz><izz>1e-05</izz>
+          </inertia>
+        </inertial>
+      </link>
+    
+      <joint name="joint_40" type="universal">
+        <parent>segment_39</parent>
+        <child>segment_40</child>
+        <pose>0 0 0 0 0 0</pose>
+        <axis>
+          <xyz>0 1 0</xyz>
+        <limit>
+          <lower>-0.523599</lower>
+          <upper>0.523599</upper>
+        </limit>
+          
+          <dynamics>
+            <damping>0.002</damping>
+            <friction>0.0</friction>
+          </dynamics>
+        </axis>
+        <axis2>
+          <xyz>0 0 1</xyz>
+        <limit>
+          <lower>-0.523599</lower>
+          <upper>0.523599</upper>
+        </limit>
+          
+          <dynamics>
+            <damping>0.002</damping>
+            <friction>0.0</friction>
+          </dynamics>
+        </axis2>
+        
+      </joint>
+
+      <link name="ponta_cabo">
+        <pose>1.700000 0.000000 0.151500 0 0 0</pose>
+        
+        <enable_wind>false</enable_wind>
+        <self_collide>false</self_collide>
+
+        <visual name="visual_ponta_vermelha">
+          <pose>0 0 0.006000 0 0 0</pose>
+          <geometry><sphere><radius>0.0075</radius></sphere></geometry>
+          <material>
+            <ambient>0.8 0.1 0.1 1</ambient>
+            <diffuse>0.8 0.1 0.1 1</diffuse>
+          </material>
+        </visual>
+        <collision name="collision_ponta">
+          <geometry><sphere><radius>0.0015</radius></sphere></geometry>
+        </collision>
+
+        <inertial>
+          <mass>0.005</mass>
+          <inertia>
+            <ixx>1e-05</ixx><ixy>0</ixy><ixz>0</ixz>
+            <iyy>1e-05</iyy><iyz>0</iyz><izz>1e-05</izz>
+          </inertia>
+        </inertial>
+      </link>
+
+      <joint name="joint_ponta" type="universal">
+        <parent>segment_40</parent>
+        <child>ponta_cabo</child>
+        <pose>0 0 0 0 0 0</pose>
+        <axis>
+          <xyz>0 1 0</xyz>
+        <limit>
+          <lower>-0.698132</lower>
+          <upper>0.698132</upper>
+        </limit>
+          
+          <dynamics>
+            <damping>0.002</damping>
+            <friction>0.0</friction>
+          </dynamics>
+        </axis>
+        <axis2>
+          <xyz>0 0 1</xyz>
+        <limit>
+          <lower>-0.698132</lower>
+          <upper>0.698132</upper>
+        </limit>
+          
+          <dynamics>
+            <damping>0.002</damping>
+            <friction>0.0</friction>
+          </dynamics>
+        </axis2>
+        <sensor name="sensor_tensao_ponta" type="force_torque">
+          <always_on>true</always_on>
+          <update_rate>50</update_rate>
+          <topic>/cabo/tensao_ponta</topic>
+        </sensor>
+      </joint>
+  
+  </model>
+</sdf>

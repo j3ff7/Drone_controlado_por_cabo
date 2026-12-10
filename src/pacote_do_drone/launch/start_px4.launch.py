@@ -48,7 +48,7 @@ CATENARY_TETHER_PARAMETERS = os.path.join(
     PACKAGE_DIR,
     "tether_package",
     "parameters",
-    "tether_parameters_catenaria.json",
+    "tether_parameters_catenary.json",
 )
 
 PX4_WORLD_SDF = os.path.join(
@@ -70,7 +70,7 @@ PX4_MODELS_DIR = os.path.join(
 
 CONNECTION_WORLD_SDF = os.path.join(
     MODELS_SIM_DIR,
-    "sistema_cabeado",
+    "tethered_system",
     "world.sdf",
 )
 
@@ -100,7 +100,7 @@ AIRFRAME_DIR = os.path.join(
 # NOMES DOS MODELOS E INSTÂNCIAS
 # ============================================================
 
-DRONE_MODEL_NAME = "sistema_cabeado"
+DRONE_MODEL_NAME = "tethered_system"
 DRONE_BRIDGE_MODEL_NAME = "x500_cabo"
 DRONE_AIRFRAME_MODEL_NAME = "x500_cabo"
 DRONE_AUTOSTART_ID = "4022"
@@ -430,6 +430,8 @@ def preparar_e_iniciar(context, *args, **kwargs):
                     BUILD_TETHER_SCRIPT,
                     "--parameters",
                     CATENARY_TETHER_PARAMETERS,
+                    "--output-dir",
+                    os.path.join(MODELS_SIM_DIR, "tether"),
                 ],
                 capture_output=True,
                 text=True,
@@ -466,7 +468,7 @@ def preparar_e_iniciar(context, *args, **kwargs):
 
         os.path.join(
             MODELS_SIM_DIR,
-            "cabo",
+            "tether",
             "model.sdf",
         ),
 
@@ -476,7 +478,7 @@ def preparar_e_iniciar(context, *args, **kwargs):
 
         os.path.join(
             MODELS_SIM_DIR,
-            "poste_catenaria",
+            "catenary_post",
             "model.sdf",
         ),
 
@@ -513,12 +515,12 @@ def preparar_e_iniciar(context, *args, **kwargs):
         sincronizar_pasta(
             os.path.join(
                 MODELS_SIM_DIR,
-                "cabo",
+                "tether",
             ),
 
             os.path.join(
                 PX4_MODELS_DIR,
-                "cabo",
+                "tether",
             ),
         )
 

@@ -6,7 +6,7 @@
     </include>
 
     <include merge='true'>
-      <uri>model://cabo</uri>
+      <uri>model://tether</uri>
       <pose>0 0 0.2 0 0 0</pose>
     </include>
 

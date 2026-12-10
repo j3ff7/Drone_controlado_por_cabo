@@ -1,0 +1,38 @@
+<?xml version="1.0"?>
+<sdf version="1.10">
+  <model name="catenary_post">
+    <static>true</static>
+    <link name="base_link">
+      <inertial>
+        <mass>100</mass>
+        <inertia>
+          <ixx>1.0217</ixx>
+          <iyy>1.0217</iyy>
+          <izz>0.0018</izz>
+        </inertia>
+      </inertial>
+      <visual name="poste_visual">
+        <pose>0 0 0.175 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.006</radius>
+            <length>0.35</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.25 0.25 0.25 1</ambient>
+          <diffuse>0.4 0.4 0.4 1</diffuse>
+        </material>
+      </visual>
+      <collision name="poste_collision">
+        <pose>0 0 0.175 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.006</radius>
+            <length>0.35</length>
+          </cylinder>
+        </geometry>
+      </collision>
+    </link>
+  </model>
+</sdf>

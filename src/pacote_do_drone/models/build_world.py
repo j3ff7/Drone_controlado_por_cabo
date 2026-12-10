@@ -10,7 +10,7 @@ raiz_pacote = Path(__file__).resolve().parent.parent
 caminho_json = raiz_pacote /'tether_package' / 'parameters' / 'tether_parameters.json'
 pasta_models = raiz_pacote / 'models'
 pasta_worlds = raiz_pacote / 'worlds'
-caminho_sdf = pasta_models / 'cabo.sdf'
+caminho_sdf = pasta_models / 'tether.sdf'
 caminho_world = pasta_worlds / 'my_world.sdf'
 
 pasta_models.mkdir(exist_ok=True)
@@ -315,7 +315,7 @@ raio_ponta = max(2.5*radius, 0.006)
 ixx_ponta = max((2.0/5.0)*massa_ponta*raio_ponta**2, limite_inercia_minima)
 
 # ============================================================
-# GERAÇÃO DO cabo.sdf  (agora com juntas "universal" e limites)
+# GERAÇÃO DO tether.sdf  (agora com juntas "universal" e limites)
 # ============================================================
 
 # Converte o limite de graus para radianos
@@ -328,7 +328,7 @@ limite_xml = f"""
 
 sdf = f"""<?xml version="1.0" ?>
 <sdf version="1.8">
-  <model name="cabo_flexivel">
+  <model name="flexible_tether">
     <self_collide>false</self_collide>
     
     <plugin filename="gz-sim-joint-state-publisher-system" name="gz::sim::systems::JointStatePublisher"/>
@@ -491,7 +491,7 @@ sdf += """
 
 with open(caminho_sdf, "w") as f:
     f.write(sdf)
-print("✓ cabo.sdf gerado com sucesso!")
+print("✓ tether.sdf gerado com sucesso!")
 
 # ============================================================
 # GERAR my_world.sdf (inalterado, exceto a junta da âncora permanece "ball")
@@ -549,33 +549,33 @@ world = f"""<?xml version="1.0" ?>
     </model>
 
     <include>
-      <uri>model://carretel</uri>
-      <name>meu_carretel</name>
+      <uri>model://cable_reel</uri>
+      <name>cable_reel</name>
       <pose>0 0 0 0 0 0</pose>
     </include>
 
     <include>
-      <uri>model://cabo.sdf</uri>
+      <uri>model://tether.sdf</uri>
       <name>cabo_dinamico</name>
       <pose>{ancora_x} {ancora_y} {ancora_z} 0 0 0</pose>
       <static>false</static>
     </include>
 
     <joint name="ancora_carretel_cabo" type="ball">
-      <parent>meu_carretel::cilindro_carretel</parent>
+      <parent>cable_reel::cilindro_carretel</parent>
       <child>cabo_dinamico::raiz_cabo</child>
       <pose>0 0 0 0 0 0</pose>
     </joint>
     
     <include>
-      <uri>model://meu_drone</uri>
-      <name>meu_drone</name>
+      <uri>model://custom_drone</uri>
+      <name>custom_drone</name>
       <pose>{drone_spawn_x:.6f} {drone_spawn_y:.6f} {drone_spawn_z:.6f} 0 0 {yaw_base:.6f}</pose>
     </include>
 
     <joint name="cabo_drone_joint" type="ball">
       <parent>cabo_dinamico::ponta_cabo</parent>
-      <child>meu_drone::base_link</child>
+      <child>custom_drone::base_link</child>
     </joint>
   </world>
 </sdf>

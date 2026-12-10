@@ -1,0 +1,57 @@
+{
+  "num_links": 30,
+  "length": 0.08,
+  "densidade_linear": 0.04,
+  "catenary_validation": {
+    "cable_length_m": 2.4,
+    "linear_density_kg_m": 0.04,
+    "supported_length_m": 0.0,
+    "support_connection_world_m": [
+      1.7,
+      0.0,
+      0.1515
+    ],
+    "poses": [
+      {
+        "pose": 1,
+        "drone_attachment_world_m": [
+          -0.12,
+          0.0,
+          1.5
+        ]
+      },
+      {
+        "pose": 2,
+        "drone_attachment_world_m": [
+          0.0,
+          0.0,
+          1.7
+        ]
+      },
+      {
+        "pose": 3,
+        "drone_attachment_world_m": [
+          0.1,
+          0.5,
+          1.7
+        ]
+      },
+      {
+        "pose": 4,
+        "drone_attachment_world_m": [
+          0.3,
+          0.0,
+          1.7
+        ]
+      },
+      {
+        "pose": 5,
+        "drone_attachment_world_m": [
+          0.6,
+          0.0,
+          1.9
+        ]
+      }
+    ]
+  }
+}

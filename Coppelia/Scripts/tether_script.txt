@@ -237,7 +237,7 @@ function sysCall_init()
         scenePath = sim.getStringParam(sim.stringparam_application_path) 
     end
     
-    local filePath = '/home/joseubu/IC/Coppelia/Dados_simulacao/dados_tensao.csv'
+    local filePath = '/home/joseubu/Drone_controlado_por_cabo/Coppelia/simulation_data/tether_tension.csv'
     
     -- Abre o arquivo em modo de escrita ("w")
     arquivo_csv = io.open(filePath, "w")
