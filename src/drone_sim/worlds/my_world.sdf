@@ -1,0 +1,82 @@
+<?xml version="1.0" ?>
+<sdf version="1.8">
+  <world name="tether_world">
+    <gravity>0 0 -9.81</gravity>
+
+    <physics name="physics" type="ode">
+      <max_step_size>0.0005</max_step_size>
+      <real_time_update_rate>2000</real_time_update_rate>
+      <real_time_factor>1.0</real_time_factor>
+      <ode>
+        <solver>
+          <type>quick</type>
+          <iters>800</iters>
+          <sor>1.0</sor>
+        </solver>
+        <constraints>
+          <cfm>1e-6</cfm>
+          <erp>0.9</erp>
+          <contact_max_correcting_vel>0.5</contact_max_correcting_vel>
+          <contact_surface_layer>0.01</contact_surface_layer>
+        </constraints>
+      </ode>
+    </physics>
+
+    <plugin filename="gz-sim-physics-system"           name="gz::sim::systems::Physics"/>
+    <plugin filename="gz-sim-user-commands-system"     name="gz::sim::systems::UserCommands"/>
+    <plugin filename="gz-sim-scene-broadcaster-system" name="gz::sim::systems::SceneBroadcaster"/>
+    <plugin filename="gz-sim-forcetorque-system"       name="gz::sim::systems::ForceTorque"/>
+
+    <light type="directional" name="sun">
+      <cast_shadows>true</cast_shadows>
+      <pose>0 0 10 0 0 0</pose>
+      <direction>-0.5 0.1 -0.9</direction>
+    </light>
+
+    <model name="ground_plane">
+      <static>true</static>
+      <link name="link">
+        <collision name="collision">
+          <geometry><plane><normal>0 0 1</normal><size>100 100</size></plane></geometry>
+        </collision>
+        <visual name="visual">
+          <geometry><plane><normal>0 0 1</normal><size>100 100</size></plane></geometry>
+          <material>
+            <ambient>0.8 0.8 0.8 1</ambient>
+            <diffuse>0.8 0.8 0.8 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <include>
+      <uri>model://cable_reel</uri>
+      <name>cable_reel</name>
+      <pose>0 0 0 0 0 0</pose>
+    </include>
+
+    <include>
+      <uri>model://tether.sdf</uri>
+      <name>dynamic_tether</name>
+      <pose>0.0 0.18 0.335 0 0 0</pose>
+      <static>false</static>
+    </include>
+
+    <joint name="reel_tether_anchor" type="ball">
+      <parent>cable_reel::reel_drum</parent>
+      <child>dynamic_tether::tether_root</child>
+      <pose>0 0 0 0 0 0</pose>
+    </joint>
+
+    <include>
+      <uri>model://custom_drone</uri>
+      <name>custom_drone</name>
+      <pose>2.097274 0.180000 0.235039 0 0 0.000000</pose>
+    </include>
+
+    <joint name="tether_drone_joint" type="ball">
+      <parent>dynamic_tether::tether_tip</parent>
+      <child>custom_drone::base_link</child>
+    </joint>
+  </world>
+</sdf>

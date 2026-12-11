@@ -73,21 +73,21 @@ function sysCall_actuation()
     local dt = sim.getSimulationTimeStep()
 
     -- =========================
-    -- 1) Referência (trajetória)
+    -- 1) Reference trajectory
     -- =========================
     local radius = 1.0
     local omega  = 0.5
 
     local x_d = radius * math.cos(omega * t)
     local y_d =  0 -- radius * math.sin(omega * t)
-    
+
     local z_base = 1.5
     local amplitude = 0.3
-    
+
     local z_d = z_base --+ amplitude * math.sin(omega * t)
     local p_des = {x_d, y_d, z_d}
 
-    -- (opcional) mover a esfera verde só pra visualizar a referência
+    -- (Optional) Move the green sphere to show the reference
     sim.setObjectPosition(targetObj, -1, p_des)
     
     

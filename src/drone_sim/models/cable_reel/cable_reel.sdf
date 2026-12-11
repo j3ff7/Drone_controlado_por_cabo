@@ -1,0 +1,134 @@
+<?xml version="1.0" ?>
+<sdf version="1.8">
+  <model name="reel_anchor">
+    <self_collide>true</self_collide>
+
+    <link name="base_suporte">
+      <pose>0 0 0 0 0 0</pose>
+      <inertial>
+        <mass>12.0</mass>
+        <!-- Inertia for a 0.4 x 0.7 x 0.10 box -->
+        <inertia><ixx>0.50</ixx><iyy>0.17</iyy><izz>0.65</izz></inertia>
+      </inertial>
+
+      <!-- Ground plate (one third of support height: 0.10 m) -->
+      <visual name="base_visual">
+        <pose>0 0 0.05 0 0 0</pose>
+        <geometry><box><size>0.4 0.7 0.10</size></box></geometry>
+        <!-- Light gray metallic finish -->
+        <material>
+          <ambient>0.4 0.4 0.4 1</ambient>
+          <diffuse>0.5 0.5 0.5 1</diffuse>
+        </material>
+      </visual>
+      <collision name="base_collision">
+        <pose>0 0 0.05 0 0 0</pose>
+        <geometry><box><size>0.4 0.7 0.10</size></box></geometry>
+      </collision>
+
+      <!-- Left support -->
+      <visual name="left_support_visual">
+        <pose>0 0.23 0.15 0 0 0</pose>
+        <geometry><box><size>0.06 0.06 0.30</size></box></geometry>
+        <material>
+          <ambient>0.1 0.1 0.1 1</ambient>
+          <diffuse>0.2 0.2 0.2 1</diffuse>
+        </material>
+      </visual>
+      <collision name="left_support_collision">
+        <pose>0 0.23 0.15 0 0 0</pose>
+        <geometry><box><size>0.06 0.06 0.30</size></box></geometry>
+      </collision>
+
+      <!-- Right support -->
+      <visual name="right_support_visual">
+        <pose>0 -0.23 0.15 0 0 0</pose>
+        <geometry><box><size>0.06 0.06 0.30</size></box></geometry>
+        <material>
+          <ambient>0.1 0.1 0.1 1</ambient>
+          <diffuse>0.2 0.2 0.2 1</diffuse>
+        </material>
+      </visual>
+      <collision name="right_support_collision">
+        <pose>0 -0.23 0.15 0 0 0</pose>
+        <geometry><box><size>0.06 0.06 0.30</size></box></geometry>
+      </collision>
+    </link>
+
+    <link name="reel_drum">
+      <pose>0 0 0.26 1.570796 0 0</pose>
+      <inertial>
+        <mass>3.0</mass>
+        <inertia><ixx>0.02</ixx><iyy>0.02</iyy><izz>0.02</izz></inertia>
+      </inertial>
+
+      <!-- Reel drum -->
+      <visual name="cilindro_visual">
+        <geometry><cylinder><radius>0.07</radius><length>0.40</length></cylinder></geometry>
+        <material>
+          <ambient>0.6 0.3 0.1 1</ambient>
+          <diffuse>0.7 0.4 0.2 1</diffuse>
+        </material>
+      </visual>
+      <collision name="drum_collision">
+        <geometry><cylinder><radius>0.07</radius><length>0.40</length></cylinder></geometry>
+      </collision>
+
+      <!-- Right reel flange -->
+      <visual name="right_flange_visual">
+        <pose>0 0 0.20 0 0 0</pose>
+        <geometry><cylinder><radius>0.10</radius><length>0.02</length></cylinder></geometry>
+        <material>
+          <ambient>0.6 0.3 0.1 1</ambient>
+          <diffuse>0.7 0.4 0.2 1</diffuse>
+        </material>
+      </visual>
+      <collision name="right_flange_collision">
+        <pose>0 0 0.20 0 0 0</pose>
+        <geometry><cylinder><radius>0.10</radius><length>0.02</length></cylinder></geometry>
+      </collision>
+
+      <!-- Left reel flange -->
+      <visual name="left_flange_visual">
+        <pose>0 0 -0.20 0 0 0</pose>
+        <geometry><cylinder><radius>0.10</radius><length>0.02</length></cylinder></geometry>
+        <material>
+          <ambient>0.6 0.3 0.1 1</ambient>
+          <diffuse>0.7 0.4 0.2 1</diffuse>
+        </material>
+      </visual>
+      <collision name="left_flange_collision">
+        <pose>0 0 -0.20 0 0 0</pose>
+        <geometry><cylinder><radius>0.10</radius><length>0.02</length></cylinder></geometry>
+      </collision>
+    </link>
+
+    <joint name="joint_axis" type="revolute">
+      <parent>base_suporte</parent>
+      <child>reel_drum</child>
+      <axis>
+        <xyz>0 0 1</xyz>
+        <limit>
+          <lower>-1e16</lower>
+          <upper>1e16</upper>
+        </limit>
+        <dynamics>
+          <damping>0.05</damping>
+          <friction>0.05</friction>
+        </dynamics>
+      </axis>
+    </joint>
+
+    <joint name="world_anchor" type="fixed">
+      <parent>world</parent>
+      <child>base_suporte</child>
+    </joint>
+
+    <plugin
+      filename="gz-sim-joint-controller-system"
+      name="gz::sim::systems::JointController">
+      <joint_name>joint_axis</joint_name>
+      <topic>/cable_reel/velocidade</topic>
+    </plugin>
+  </model>
+</sdf>

@@ -1,0 +1,20 @@
+{
+  "num_links": 30,
+  "length": 0.08,
+  "radius": 0.003,
+  "linear_density": 0.04,
+  "anchor_x": 0,
+  "anchor_y": 0,
+  "anchor_z": 0,
+  "tip_target_x": 1,
+  "tip_target_y": 0,
+  "tip_target_z": 1,
+  "fix_tip": true,
+  "attachment_x": 1.7,
+  "attachment_y": 0,
+  "attachment_z": 0.15,
+  "arch_upward": true,
+  "joint_damping": 0.002,
+  "joint_friction": 0.0,
+  "joint_limit_deg": 30
+}

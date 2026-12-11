@@ -1,0 +1,53 @@
+<?xml version="1.0"?>
+<sdf version="1.10">
+  <world name="default">
+
+    <!-- Drone and tether assembly -->
+    <include>
+      <uri>model://x500_tethered</uri>
+      <name>x500_tethered</name>
+      <pose>0 0 0 0 0 0</pose>
+    </include>
+
+    <!-- Fixed support at rover deck height (15.15 cm) -->
+    <include>
+      <uri>model://catenary_post</uri>
+      <name>catenary_post</name>
+      <pose>1.7 0 0 0 0 0</pose>
+    </include>
+
+    <!-- Tether tip at the top of the post, the lowest point on the catenary -->
+    <joint name="tether_post_joint" type="universal">
+      <pose relative_to="catenary_post::base_link">
+        0 0 0.1515 0 0 0
+      </pose>
+      <parent>x500_tethered::tether_tip</parent>
+      <child>catenary_post::base_link</child>
+
+      <axis>
+        <xyz>0 1 0</xyz>
+        <limit>
+          <lower>-0.523599</lower>
+          <upper>0.523599</upper>
+        </limit>
+        <dynamics>
+          <damping>0.002</damping>
+          <friction>0</friction>
+        </dynamics>
+      </axis>
+
+      <axis2>
+        <xyz>0 0 1</xyz>
+        <limit>
+          <lower>-0.523599</lower>
+          <upper>0.523599</upper>
+        </limit>
+        <dynamics>
+          <damping>0.002</damping>
+          <friction>0</friction>
+        </dynamics>
+      </axis2>
+    </joint>
+
+  </world>
+</sdf>

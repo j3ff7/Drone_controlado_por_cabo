@@ -1,69 +1,69 @@
 function sysCall_init()
 
     -- Temp
-    print('=== Objetos filhos do Quadcopter ===')
+    print('=== Quadcopter child objects ===')
     local children = sim.getObjectsInTree(quad, sim.object_shape_type, 0)
     local quad = sim.getObject('/Quadcopter')
 
     for i=1,#children do
         local name = sim.getObjectAlias(children[i], 1)
-        print('Shape encontrado:', name)
+        print('Shape found:', name)
     end
     -- Temp
 
 
     -- ==============================
-    -- PARAMETROS DO TETHER
+    -- TETHER PARAMETERS
     -- ==============================
-    local N           = 25          -- numero de segmentos
-    local segLen      = 0.08        -- comprimento de cada segmento [m]
-    local segRad      = 0.012       -- raio [m]
-    local massPerSeg  = 0.05        -- massa por segmento [kg]
+    local N           = 25          -- number of segments
+    local segLen      = 0.08        -- length per segment [m]
+    local segRad      = 0.012       -- radius [m]
+    local massPerSeg  = 0.05        -- mass per segment [kg]
 
-    -- nó físico (para 2 revolutes por elo)
+    -- Physical node (two revolute joints per link)
     local nodeRad     = 0.006
 
     local nodeMass    = 0.02
 
-    -- damping (reduz oscilacao)
+    -- Damping (reduces oscillation)
     local segLinDamp  = 0.25
     local segAngDamp  = 0.35
     local nodeLinDamp = 0.35
     local nodeAngDamp = 0.45
 
-    -- slack inicial: quanto o cabo "começa" abaixo do ponto no drone
+    -- Initial slack: distance below the drone attachment
     local slackZ = 0.15  -- [m]
 
-    -- direção do cabo (para baixo no mundo)
+    -- Tether direction (down in world coordinates)
     local zdir = {0, 0, -1}
 
     -- ==============================
-    -- ARRAYS GLOBAIS (para debug)
+    -- GLOBAL DEBUG ARRAYS
     -- ==============================
     segments, nodes, jointsX, jointsY = {}, {}, {}, {}
 
     -- ==============================
-    -- PONTO DE FIXACAO NO DRONE
+    -- DRONE ATTACHMENT POINT
     -- ==============================
     local attachPath = '/Quadcopter/tether_attach'  -- dummy
     attachPoint = sim.getObject(attachPath)
     if attachPoint == -1 then
-        error('Nao encontrei attachPoint: '..attachPath..' (use Copy path no dummy e atualize attachPath)')
+        error('Attachment point not found: '..attachPath..' (copy the dummy path and update attachPath)')
     end
 
-    -- Corpo DINÂMICO do drone (tem que ser SHAPE dinâmico!)
+    -- Drone body (must be a dynamic shape)
     local droneBodyPath = '/Quadcopter/body'
     droneBody = sim.getObject(droneBodyPath)
     if droneBody == -1 then
-        error('Nao encontrei droneBody: '..droneBodyPath..' (procure um SHAPE dinamico do drone)')
+        error('Drone body not found: '..droneBodyPath..' (select a dynamic drone shape)')
     end
 
-    -- Pose do ponto de fixação (no mundo)
+    -- World pose of the attachment point
     local pAttach = sim.getObjectPosition(attachPoint, -1)
     local oAttach = sim.getObjectOrientation(attachPoint, -1)
 
     -- ==============================
-    -- FUNCOES DE CRIACAO
+    -- CREATION HELPERS
     -- ==============================
     local function createSegment(i, pos)
         local cyl = sim.createPrimitiveShape(
@@ -75,7 +75,7 @@ function sysCall_init()
         sim.setObjectPosition(cyl, -1, pos)
 
         sim.setObjectInt32Param(cyl, sim.shapeintparam_static, 0)
-        sim.setObjectInt32Param(cyl, sim.shapeintparam_respondable, 0) -- TESTE: sem colisao
+        sim.setObjectInt32Param(cyl, sim.shapeintparam_respondable, 0) -- Test with collisions disabled
         sim.setShapeMass(cyl, massPerSeg)
 
         pcall(function()
@@ -96,7 +96,7 @@ function sysCall_init()
         sim.setObjectPosition(s, -1, pos)
 
         sim.setObjectInt32Param(s, sim.shapeintparam_static, 0)
-        sim.setObjectInt32Param(s, sim.shapeintparam_respondable, 1) -- nó não colide
+        sim.setObjectInt32Param(s, sim.shapeintparam_respondable, 1) -- Node collision setting
         sim.setShapeMass(s, nodeMass)
 
         pcall(function()
@@ -129,7 +129,7 @@ function sysCall_init()
     end
 
     -- ==============================
-    -- CRIAR SEGMENTOS (do drone para baixo)
+    -- CREATE SEGMENTS (downward from the drone)
     -- ==============================
     for i=1,N do
         local s = slackZ + (i-1)*segLen
@@ -142,139 +142,139 @@ function sysCall_init()
     end
 
     -- ==============================
-    -- CONECTAR SEGMENTOS (2 revolutes por elo)
+    -- CONNECT SEGMENTS (two revolute joints per link)
     -- ==============================
     for i=1,(N-1) do
         local posA = sim.getObjectPosition(segments[i], -1)
-        -- âncora no "fim de baixo" do seg_i (como zdir é -Z, é -segLen/2 em Z)
+        -- Anchor at the lower end of seg_i, at -segLen/2 along Z
         local anchor = {posA[1], posA[2], posA[3] + zdir[3]*(segLen/2)}
 
         nodes[i] = createNode(i, anchor)
         jointsX[i] = createRevolute(string.format('tether_jX_%02d', i), anchor, 'x', segments[i], nodes[i])
         jointsY[i] = createRevolute(string.format('tether_jY_%02d', i), anchor, 'y', nodes[i], segments[i+1])
     end
-    
+
     -- ==============================
-    -- PRENDER AO DRONE usando FORCE SENSOR (OFFSET-FREE)
-    -- tudo no frame do droneBody
+    -- ATTACH TO THE DRONE THROUGH THE FORCE SENSOR (NO OFFSET)
+    -- All coordinates relative to droneBody
     -- ==============================
 
-    -- Pose do dummy RELATIVA ao corpo dinâmico do drone:
+    -- Dummy pose relative to the dynamic drone body:
     local pRel = sim.getObjectPosition(attachPoint, droneBody)
     local oRel = sim.getObjectOrientation(attachPoint, droneBody)
 
-    -- 1) Force sensor (criação correta para sua versão)
+    -- 1) Create the force sensor
     local options = 0
     local intParams = {0,0,0,0,0}
     local floatParams = {0,0,0,0,0}
     fs = sim.createForceSensor(options, intParams, floatParams)
     sim.setObjectAlias(fs, 'tether_forceSensor', 0)
 
-    -- 2) Parenta primeiro no droneBody (sem manter pose do mundo)
+    -- 2) Parent to droneBody without retaining the world pose
     sim.setObjectParent(fs, droneBody, false)
 
-    -- 3) Agora seta pose do sensor NO FRAME do droneBody (exatamente no dummy)
+    -- 3) Place the sensor at the dummy in the drone body frame
     sim.setObjectPosition(fs, droneBody, pRel)
     sim.setObjectOrientation(fs, droneBody, oRel)
 
-    -- 4) Encaixa seg1 no frame do sensor e parenta
+    -- 4) Attach seg1 in the sensor frame
     sim.setObjectParent(segments[1], fs, true)
     sim.setObjectPosition(segments[1], fs, {0,0,0})
     sim.setObjectOrientation(segments[1], fs, {0,0,0})
-    
+
     -- ==============================
-    -- FIXAÇÃO NA ORIGEM (COM MASSA FANTASMA ATIVADA)
+    -- ANCHOR AT ORIGIN (WITH AUXILIARY MASS)
     -- ==============================
-    -- 1) Garante que a base está imóvel no chão
+    -- 1) Keep the base fixed to the ground
     local baseAnchor = sim.createPrimitiveShape(sim.primitiveshape_spheroid, {0.1, 0.1, 0.1}, 0)
-    sim.setObjectAlias(baseAnchor, 'anchor_origem', 0)
+    sim.setObjectAlias(baseAnchor, 'ground_anchor', 0)
     sim.setObjectPosition(baseAnchor, -1, {0, 0, 0.05})
-    sim.setObjectInt32Param(baseAnchor, sim.shapeintparam_static, 1)    -- 1 = ESTÁTICO (Parede)
-    sim.setObjectInt32Param(baseAnchor, sim.shapeintparam_respondable, 0) -- Sem colisão
-    
-    -- 2) Cria o Sensor de força na base
+    sim.setObjectInt32Param(baseAnchor, sim.shapeintparam_static, 1)    -- 1 = Static
+    sim.setObjectInt32Param(baseAnchor, sim.shapeintparam_respondable, 0) -- Collision disabled
+
+    -- 2) Create the base force sensor
     fs_ground = sim.createForceSensor(0, {0,0,0,0,0}, {0,0,0,0,0})
     sim.setObjectAlias(fs_ground, 'tether_forceSensor_ground', 0)
     sim.setObjectParent(fs_ground, baseAnchor, false)
     sim.setObjectPosition(fs_ground, baseAnchor, {0, 0, 0})
 
-    -- 3) Cria uma "Massa Fantasma" pendurada no sensor
+    -- 3) Attach an auxiliary mass to the sensor
     local fsMass = sim.createPrimitiveShape(sim.primitiveshape_cuboid, {0.05, 0.05, 0.05}, 0)
     sim.setObjectAlias(fsMass, 'sensor_mass', 0)
-    sim.setObjectInt32Param(fsMass, sim.shapeintparam_static, 0)      -- O SEGREDO: 0 = DINÂMICO!
-    sim.setObjectInt32Param(fsMass, sim.shapeintparam_respondable, 1) -- Com colisão
+    sim.setObjectInt32Param(fsMass, sim.shapeintparam_static, 0)      -- 0 = dynamic
+    sim.setObjectInt32Param(fsMass, sim.shapeintparam_respondable, 1) -- Collision enabled
     sim.setShapeMass(fsMass, 0.1)
     sim.setObjectParent(fsMass, fs_ground, false)
     sim.setObjectPosition(fsMass, fs_ground, {0, 0, 0})
 
-    -- 4) Cria um Dummy na massa fantasma
+    -- 4) Create a dummy on the auxiliary mass
     local dummyGround = sim.createDummy(0.05)
     sim.setObjectAlias(dummyGround, 'tether_dummy_ground', 0)
     sim.setObjectParent(dummyGround, fsMass, false)
     sim.setObjectPosition(dummyGround, fsMass, {0, 0, 0})
 
-    -- 5) Cria um Dummy na ponta do último segmento
+    -- 5) Create a dummy at the last segment tip
     local lastSeg = segments[N]
     local dummySeg = sim.createDummy(0.05)
     sim.setObjectAlias(dummySeg, 'tether_dummy_segN', 0)
     sim.setObjectParent(dummySeg, lastSeg, false)
-    sim.setObjectPosition(dummySeg, lastSeg, {0, 0, -segLen/2}) 
+    sim.setObjectPosition(dummySeg, lastSeg, {0, 0, -segLen/2})
 
-    -- 6) Conecta os Dummies para fechar a malha
+    -- 6) Connect the dummies to close the loop
     sim.setLinkDummy(dummyGround, dummySeg)
     local linkType = sim.dummy_linktype_dynamics_loop_closure or sim.dummy_linktype_dynamics_force_constraint or 1
     sim.setObjectInt32Param(dummyGround, sim.dummyintparam_link_type, linkType)
-    
-    
+
+
     -- ==============================
-    -- EXPORTAÇÃO DE DADOS (CSV)
+    -- EXPORT DATA TO CSV
     -- ==============================
-    -- Pega o caminho de onde a cena está salva para jogar o arquivo na mesma pasta
+    -- Write next to the scene file
     local scenePath = sim.getStringParam(sim.stringparam_scene_path)
-    
-    -- Se a cena não estiver salva, ele joga na pasta raiz do CoppeliaSim
-    if scenePath == '' then 
-        scenePath = sim.getStringParam(sim.stringparam_application_path) 
+
+    -- Use the CoppeliaSim root directory if the scene is unsaved
+    if scenePath == '' then
+        scenePath = sim.getStringParam(sim.stringparam_application_path)
     end
-    
-    local filePath = '/home/joseubu/IC/Coppelia/Dados_simulacao/dados_tensao.csv'
-    
-    -- Abre o arquivo em modo de escrita ("w")
-    arquivo_csv = io.open(filePath, "w")
-    
-    if arquivo_csv then
-        -- Adicionamos as colunas PosX, PosY e PosZ no cabeçalho
-        arquivo_csv:write("Tempo(s),Tensao_Drone(N),Tensao_Origem(N),PosX(m),PosY(m),PosZ(m),Angulo_EixoX(graus),Angulo_EixoY(graus),Angulo_EixoZ(graus)\n")
-        print("Arquivo CSV criado em: " .. filePath)
+
+    local filePath = scenePath .. '/tension_data.csv'
+
+    -- Open the CSV in write mode
+    csvFile = io.open(filePath, "w")
+
+    if csvFile then
+        -- Add positions to the header
+        csvFile:write("Time(s),Drone_Tension(N),Anchor_Tension(N),PosX(m),PosY(m),PosZ(m),Drone_Roll(deg),Drone_Pitch(deg),Drone_Yaw(deg)\n")
+        print("Created CSV at: " .. filePath)
     else
-        print("Erro: Nao foi possivel criar o arquivo CSV.")
+        print("ERROR: Could not create the CSV.")
     end
-    
-    
+
+
 end
 
 
 --[[
 function sysCall_actuation()
-    -- opcional: você pode imprimir comprimento aproximado
+    -- Optionally print the approximate length
     -- local p0 = sim.getObjectPosition(segments[1], -1)
     -- local pN = sim.getObjectPosition(segments[#segments], -1)
-    
-    
+
+
     local t = sim.getSimulationTime()
     if math.floor(t*5) ~= math.floor((t-sim.getSimulationTimeStep())*5) then
-        local pA = sim.getObjectPosition(attachPoint, -1)     -- dummy no drone
-        local p1 = sim.getObjectPosition(segments[1], -1)     -- primeiro elo
+        local pA = sim.getObjectPosition(attachPoint, -1)     -- Drone dummy
+        local p1 = sim.getObjectPosition(segments[1], -1)     -- first elo
         local dx,dy,dz = p1[1]-pA[1], p1[2]-pA[2], p1[3]-pA[3]
         local dist = math.sqrt(dx*dx+dy*dy+dz*dz)
         print(string.format("dist(attach->seg1)=%.3f m", dist))
     end
-    
-    
+
+
 end
 --]]
 
--- Debug opcional (deixe comentado se não precisar)
+-- Optional debugging
 function sysCall_actuation()
     local t  = sim.getSimulationTime()
     local dt = sim.getSimulationTimeStep()
@@ -286,7 +286,7 @@ function sysCall_actuation()
             local dx,dy,dz = p1[1]-pA[1], p1[2]-pA[2], p1[3]-pA[3]
             local dist = math.sqrt(dx*dx + dy*dy + dz*dz)
             print(string.format("dist(attach->seg1)=%.3f m", dist))
-            
+
             local pB = sim.getObjectPosition(droneBody, -1)  -- base (shape)
             local dxB,dyB,dzB = pA[1]-pB[1], pA[2]-pB[2], pA[3]-pB[3]
             local distAB = math.sqrt(dxB*dxB+dyB*dyB+dzB*dzB)
@@ -297,63 +297,63 @@ function sysCall_actuation()
 
             print(string.format("dist(dummy->base)=%.3f  dist(base->seg1)=%.3f  dist(dummy->seg1)=%.3f",
                 distAB, distB1, dist))
-        
+
         end
     end
 
 end
 
 function sysCall_sensing()
-    -- Verifica se OS DOIS sensores existem
+    -- Check both sensors are available
     if fs and fs_ground then
         local resultDrone, forceDrone, torqueDrone = sim.readForceSensor(fs)
-        local resultOrigem, forceOrigem, torqueOrigem = sim.readForceSensor(fs_ground)
+        local anchorResult, anchorForce, anchorTorque = sim.readForceSensor(fs_ground)
 
-        if resultDrone > 0 and resultOrigem > 0 then
-            -- Tensão no Drone
+        if resultDrone > 0 and anchorResult > 0 then
+            -- Drone-side tension
             local T_drone = math.sqrt(forceDrone[1]^2 + forceDrone[2]^2 + forceDrone[3]^2)
-            
-            -- Tensão na Origem (Chão)
-            local T_origem = math.sqrt(forceOrigem[1]^2 + forceOrigem[2]^2 + forceOrigem[3]^2)
+
+            -- Tension at the ground anchor
+            local T_base = math.sqrt(anchorForce[1]^2 + anchorForce[2]^2 + anchorForce[3]^2)
 
             -- =========================================
-            -- PRINT DAS TENSÕES (5 vezes por segundo)
+            -- PRINT TENSIONS AT 5 HZ
             -- =========================================
             local t = sim.getSimulationTime()
             local dt = sim.getSimulationTimeStep()
             if math.floor(t*5) ~= math.floor((t-dt)*5) then
-                print(string.format("Tensão Drone: %7.3f N  |  Tensão Base: %7.3f N", T_drone, T_origem))
+                print(string.format("Drone tension: %7.3f N  |  Base tension: %7.3f N", T_drone, T_base))
             end
 
-            -- Pega a posição do drone em relação à origem do mundo (-1)
+            -- Read the world position of the drone
             local pos = sim.getObjectPosition(droneBody, -1)
-            
-            -- Pega a matriz de transformação do segmento 2 em relação ao segmento 1
+
+            -- Get segment 2's transform relative to segment 1
             local m = sim.getObjectMatrix(segments[2], segments[1])
-            
-            -- Extrai o vetor unitário do Eixo Z do cabo
+
+            -- Extract the tether's local Z unit vector
             local vx = m[3]
             local vy = m[7]
             local vz = m[11]
 
-            -- Calcula os ângulos
+            -- Compute angles
             local anguloX = math.deg(math.atan2(vx, vz))
             local anguloY = math.deg(math.atan2(vy, vz))
             local anguloZ = math.deg(math.acos(vz))
 
-            -- Salva os dados no CSV
-            if arquivo_csv then
-                arquivo_csv:write(string.format("%.3f,%.4f,%.4f,%.4f,%.4f,%.4f,%.4f,%.4f,%.4f\n", 
-                    t, T_drone, T_origem, pos[1], pos[2], pos[3], anguloX, anguloY, anguloZ))
+            -- Write data to the CSV
+            if csvFile then
+                csvFile:write(string.format("%.3f,%.4f,%.4f,%.4f,%.4f,%.4f,%.4f,%.4f,%.4f\n",
+                    t, T_drone, T_base, pos[1], pos[2], pos[3], anguloX, anguloY, anguloZ))
             end
         end
     end
 end
 
 function sysCall_cleanup()
-    -- Fecha o arquivo quando a simulação é parada
-    if arquivo_csv then
-        arquivo_csv:close()
-        print("Arquivo CSV salvo e fechado com sucesso.")
+    -- Close the file when the simulation stops
+    if csvFile then
+        csvFile:close()
+        print("CSV saved and closed.")
     end
 end

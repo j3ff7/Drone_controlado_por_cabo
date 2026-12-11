@@ -1,0 +1,27 @@
+<?xml version="1.0"?>
+<sdf version="1.10">
+  <model name="x500_tethered">
+    <static>false</static>
+
+    <!-- Drone -->
+    <include merge="true">
+      <uri>model://x500</uri>
+    </include>
+
+    <!-- Tether -->
+    <include merge="true">
+      <uri>model://tether</uri>
+      <pose>0 0 0.2 0 0 0</pose>
+    </include>
+
+    <!-- Drone-to-tether joint -->
+    <joint name="drone_tether_joint" type="fixed">
+      <parent>base_link</parent>
+      <child>tether_root</child>
+    </joint>
+
+    <plugin
+      filename="gz-sim-forcetorque-system"
+      name="gz::sim::systems::ForceTorque"/>
+  </model>
+</sdf>
