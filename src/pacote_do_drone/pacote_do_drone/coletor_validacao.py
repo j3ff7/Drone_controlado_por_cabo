@@ -6,14 +6,13 @@ import re
 import shutil
 import threading
 from pathlib import Path
+from types import SimpleNamespace
 
 import rclpy
 from geometry_msgs.msg import WrenchStamped
 from rclpy.node import Node
 from rclpy.executors import ExternalShutdownException
-
-from gz.msgs10.pose_v_pb2 import Pose_V
-from gz.transport13 import Node as GazeboNode
+from tf2_msgs.msg import TFMessage
 
 
 def next_telemetry_path(directory):
@@ -106,15 +105,17 @@ class ColetorValidacao(Node):
             self.writer.writerow(self.csv_header())
             self.file.flush()
 
-        self.gz_node = GazeboNode()
-        if not self.gz_node.subscribe(
-            Pose_V,
-            self.POSE_TOPIC,
-            self.pose_callback,
-        ):
-            raise RuntimeError(
-                f"Não foi possível assinar {self.POSE_TOPIC}."
+        if os.environ.get("ROS_DISTRO") == "humble":
+            self.pose_subscription = self.create_subscription(
+                TFMessage, self.POSE_TOPIC, self.ros_pose_callback, 10,
             )
+        else:
+            from gz.msgs10.pose_v_pb2 import Pose_V
+            from gz.transport13 import Node as GazeboNode
+
+            self.gz_node = GazeboNode()
+            if not self.gz_node.subscribe(Pose_V, self.POSE_TOPIC, self.pose_callback):
+                raise RuntimeError(f"Nao foi possivel assinar {self.POSE_TOPIC}.")
 
         self.anchor_subscription = self.create_subscription(
             WrenchStamped,
@@ -177,9 +178,10 @@ class ColetorValidacao(Node):
         self.file.close()
         self.file = None
         self.writer = None
-        self.get_logger().info(
-            f"CSV da pose {self.active_pose + 1} finalizado."
-        )
+        if self.active_pose is not None:
+            self.get_logger().info(
+                f"CSV da pose {self.active_pose + 1} finalizado."
+            )
         self.active_pose = None
 
     @staticmethod
@@ -307,6 +309,21 @@ class ColetorValidacao(Node):
             stamp.nanosec if hasattr(stamp, "nanosec") else stamp.nsec
         )
         return stamp.sec + nanoseconds * 1e-9
+
+    def ros_pose_callback(self, message):
+        named = [item for item in message.transforms if item.child_frame_id]
+        if named:
+            self.pose_callback(SimpleNamespace(
+                header=named[0].header,
+                pose=[
+                    SimpleNamespace(
+                        name=item.child_frame_id,
+                        position=item.transform.translation,
+                        orientation=item.transform.rotation,
+                    )
+                    for item in named
+                ],
+            ))
 
     def pose_callback(self, message):
         with self.lock:
@@ -539,7 +556,10 @@ class ColetorValidacao(Node):
 
 def main(args=None):
     rclpy.init(args=args)
-    node = ColetorValidacao()
+    node = ColetorValidacao(
+        support_model_name="poste_catenaria",
+        support_connection_offset=(0.0, 0.0, 0.1515),
+    )
     try:
         rclpy.spin(node)
     except (KeyboardInterrupt, ExternalShutdownException):

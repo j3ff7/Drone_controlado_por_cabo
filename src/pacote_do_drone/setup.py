@@ -43,6 +43,7 @@ setup(
     entry_points={
         'console_scripts': [
             'sensores = pacote_do_drone.sensores:main',
+            'ponte_poses_garden = pacote_do_drone.ponte_poses_garden:main',
             'mission_test1 = pacote_do_drone.mission_test1:main',
             'mission_validacao_poste = '
             'pacote_do_drone.mission_validacao_poste:main',

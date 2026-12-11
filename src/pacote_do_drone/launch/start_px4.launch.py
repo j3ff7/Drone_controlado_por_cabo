@@ -1,8 +1,11 @@
 
 import copy
 import os
+from pathlib import Path
+from shlex import quote
 import shutil
 import subprocess
+import tempfile
 import xml.etree.ElementTree as ET
 
 from launch import LaunchDescription
@@ -12,8 +15,10 @@ from launch.actions import (
     ExecuteProcess,
     LogInfo,
     OpaqueFunction,
+    RegisterEventHandler,
 )
 from launch.events import Shutdown
+from launch.event_handlers import OnProcessExit
 from launch.substitutions import LaunchConfiguration
 
 
@@ -21,15 +26,29 @@ from launch.substitutions import LaunchConfiguration
 # CONFIGURAÇÕES
 # ============================================================
 
-HOME_DIR = os.path.expanduser("~")
+def localizar_pacote():
+    root = os.environ.get("DRONE_CABO_ROOT")
+    candidates = [Path(root).expanduser()] if root else []
+    cwd = Path.cwd()
+    candidates.extend((cwd, *cwd.parents, *Path(__file__).resolve().parents))
+    for candidate in candidates:
+        package = candidate / "src" / "pacote_do_drone"
+        if (package / "models" / "build_tether.py").is_file():
+            return package
+    raise FileNotFoundError("Execute na raiz do projeto ou defina DRONE_CABO_ROOT.")
 
-PX4_DIR = os.path.join(HOME_DIR, "PX4-Autopilot")
 
-PACKAGE_DIR = os.path.join(
-    HOME_DIR,
-    "Drone_controlado_por_cabo",
-    "src",
-    "pacote_do_drone",
+PACKAGE_DIR = localizar_pacote()
+PROJECT_ROOT = PACKAGE_DIR.parents[1]
+PX4_DIR = Path(os.environ["PX4_AUTOPILOT_DIR"]).expanduser().resolve() if (
+    os.environ.get("PX4_AUTOPILOT_DIR")
+) else next(
+    (path for path in (
+        PROJECT_ROOT / "px4" / "PX4-Autopilot",
+        PROJECT_ROOT / "PX4-Autopilot",
+        Path.home() / "PX4-Autopilot",
+    ) if path.is_dir()),
+    PROJECT_ROOT / "px4" / "PX4-Autopilot",
 )
 
 MODELS_SIM_DIR = os.path.join(
@@ -74,11 +93,6 @@ CONNECTION_WORLD_SDF = os.path.join(
     "world.sdf",
 )
 
-RUNTIME_WORLD_SDF = os.path.join(
-    "/tmp",
-    "px4_cabeado_default.sdf",
-)
-
 PX4_BIN = os.path.join(
     PX4_DIR,
     "build",
@@ -87,51 +101,26 @@ PX4_BIN = os.path.join(
     "px4",
 )
 
-AIRFRAME_DIR = os.path.join(
-    PX4_DIR,
-    "ROMFS",
-    "px4fmu_common",
-    "init.d-posix",
-    "airframes",
-)
+PX4_ROOTFS = Path(PX4_BIN).parents[1] / "rootfs"
 
 
 # ============================================================
 # NOMES DOS MODELOS E INSTÂNCIAS
 # ============================================================
 
-DRONE_MODEL_NAME = "sistema_cabeado"
 DRONE_BRIDGE_MODEL_NAME = "x500_cabo"
-DRONE_AIRFRAME_MODEL_NAME = "x500_cabo"
-DRONE_AUTOSTART_ID = "4022"
-
-
-# ============================================================
-# SINCRONIZAÇÃO DOS MODELOS
-# ============================================================
-
-def sincronizar_pasta(origem, destino):
-    """Copia para o PX4 a versão atual dos modelos do projeto."""
-
-    if not os.path.isdir(origem):
-        raise FileNotFoundError(
-            f"pasta de origem não existe: {origem}"
-        )
-
-    if os.path.islink(destino) or os.path.isfile(destino):
-        os.unlink(destino)
-
-    elif os.path.isdir(destino):
-        shutil.rmtree(destino)
-
-    shutil.copytree(origem, destino)
+ROS_DISTRO = os.environ.get("ROS_DISTRO", "humble")
+ROS_SETUP = Path("/opt/ros") / ROS_DISTRO / "setup.bash"
+GARDEN_BRIDGE = (
+    Path.home() / ".local/share/drone-cabo/garden-bridge/opt/ros/humble"
+)
 
 
 # ============================================================
 # MONTAGEM DO MUNDO
 # ============================================================
 
-def montar_mundo_px4():
+def montar_mundo_px4(runtime_world):
     """Acrescenta os modelos do sistema cabeado ao mundo default do PX4."""
 
     mundo_px4 = ET.parse(PX4_WORLD_SDF)
@@ -180,7 +169,7 @@ def montar_mundo_px4():
     ET.indent(mundo_px4, space="  ")
 
     mundo_px4.write(
-        RUNTIME_WORLD_SDF,
+        runtime_world,
         encoding="utf-8",
         xml_declaration=True,
     )
@@ -211,15 +200,42 @@ def abortar(acoes, mensagem):
 # SCRIPT DE INICIALIZAÇÃO
 # ============================================================
 
-def montar_script_inicializacao():
+def montar_script_inicializacao(runtime_dir, gui, autostart):
     """Inicia Gazebo, ponte ROS-Gazebo e PX4."""
+
+    bridge_prefix = os.environ.get("DRONE_CABO_GZ_BRIDGE_PREFIX")
+    if not bridge_prefix and ROS_DISTRO == "humble":
+        bridge_prefix = str(GARDEN_BRIDGE)
+    bridge = "ros2 run ros_gz_bridge parameter_bridge"
+    pose_bridge_arg = "'/world/default/pose/info@tf2_msgs/msg/TFMessage[gz.msgs.Pose_V'"
+    pose_bridge_process = ""
+    if bridge_prefix:
+        prefix = Path(bridge_prefix).expanduser().resolve()
+        executable = prefix / "lib/ros_gz_bridge/parameter_bridge"
+        if not executable.is_file():
+            raise FileNotFoundError(
+                f"Ponte Gazebo ausente: {executable}. "
+                "Consulte 'Execução local com Humble e Gazebo Garden' no README."
+            )
+        bridge = (
+            f'LD_LIBRARY_PATH={quote(str(prefix / "lib"))}:${{LD_LIBRARY_PATH:-}} '
+            f"{quote(str(executable))}"
+        )
+        if ROS_DISTRO == "humble":
+            pose_bridge_arg = ""
+            pose_bridge_process = """
+"$(ros2 pkg prefix pacote_do_drone)/lib/pacote_do_drone/ponte_poses_garden" &
+PID_POSES=$!
+SIM_PIDS+=("$PID_POSES")
+"""
+    resources = quote(f"{runtime_dir}:{MODELS_SIM_DIR}:{PX4_MODELS_DIR}")
 
     return f'''#!/usr/bin/env bash
 
 set -eo pipefail
 
 # Registra a saída geral da inicialização
-exec > >(tee -a /tmp/px4_cabeado_startup.log) 2>&1
+exec > >(tee {quote(str(runtime_dir / "startup.log"))}) 2>&1
 
 echo "=========================================="
 echo "[start_px4] Início da inicialização"
@@ -231,7 +247,7 @@ echo "=========================================="
 # Ambiente ROS 2
 # --------------------------------------------------
 
-source /opt/ros/jazzy/setup.bash
+source {quote(str(ROS_SETUP))}
 
 # O VS Code instalado via Snap injeta bibliotecas incompatíveis com os
 # executáveis nativos do Gazebo e do GNOME Terminal.
@@ -245,9 +261,7 @@ export WORLD=default
 # Caminhos dos modelos
 # --------------------------------------------------
 
-export GZ_SIM_RESOURCE_PATH="{MODELS_SIM_DIR}:{PX4_MODELS_DIR}:${{GZ_SIM_RESOURCE_PATH:-}}"
-
-export GZ_SIM_SERVER_CONFIG_PATH="{PX4_DIR}/Tools/simulation/gz/server.config"
+export GZ_SIM_RESOURCE_PATH={resources}${{GZ_SIM_RESOURCE_PATH:+:$GZ_SIM_RESOURCE_PATH}}
 
 
 SIM_PIDS=()
@@ -284,7 +298,9 @@ encerrar_simulacao() {{
 
 trap 'status=$?; echo "[start_px4] ERRO na linha $LINENO (status $status)"' ERR
 
-trap encerrar_simulacao EXIT INT TERM HUP
+trap encerrar_simulacao EXIT
+trap 'exit 0' INT
+trap 'exit 143' TERM HUP
 
 
 # --------------------------------------------------
@@ -295,8 +311,11 @@ esperar_mundo() {{
 
   for i in $(seq 1 120); do
 
-    if gz service -i --service "/world/$WORLD/scene/info" 2>/dev/null | grep -q "Service providers"; then
+    if gz topic -l | grep -Fx "/world/$WORLD/clock" >/dev/null; then
       return 0
+    fi
+    if ! kill -0 "$PID_GZ" 2>/dev/null; then
+      break
     fi
 
     sleep 1
@@ -315,7 +334,7 @@ esperar_mundo() {{
 
 echo "[start_px4] Iniciando Gazebo com o mundo default do PX4..."
 
-gz sim -r -v 1 "{RUNTIME_WORLD_SDF}" &
+gz sim {"-s " if not gui else ""}-r -v 2 {quote(str(runtime_dir / "default.sdf"))} &
 
 PID_GZ=$!
 
@@ -331,16 +350,20 @@ esperar_mundo
 
 echo "[start_px4] Iniciando ponte de poses e tensoes Gazebo -> ROS 2..."
 
-ros2 run ros_gz_bridge parameter_bridge \
-  /world/default/pose/info@tf2_msgs/msg/TFMessage[gz.msgs.Pose_V \
-  /cabo/tensao_ancora@geometry_msgs/msg/WrenchStamped[gz.msgs.Wrench \
-  /cabo/tensao_ponta@geometry_msgs/msg/WrenchStamped[gz.msgs.Wrench &
+{bridge} \\
+  {pose_bridge_arg} \\
+  '/cabo/tensao_ancora@geometry_msgs/msg/WrenchStamped[gz.msgs.Wrench' \\
+  '/cabo/tensao_ponta@geometry_msgs/msg/WrenchStamped[gz.msgs.Wrench' &
 
 PID_BRIDGE=$!
 
 SIM_PIDS+=("$PID_BRIDGE")
+{pose_bridge_process}
 
 sleep 2
+for pid in "${{SIM_PIDS[@]}}"; do
+  kill -0 "$pid" 2>/dev/null || wait "$pid" || exit "$?"
+done
 
 echo "[start_px4] Ponte de poses e tensoes iniciada."
 
@@ -349,21 +372,16 @@ echo "[start_px4] Ponte de poses e tensoes iniciada."
 # Inicialização do PX4 - Drone
 # --------------------------------------------------
 
-cd "{PX4_DIR}"
+echo "[start_px4] Iniciando PX4 do drone (airframe {autostart})..."
 
-echo "[start_px4] Abrindo terminal do PX4 - drone..."
-
-gnome-terminal \
-  --wait \
-  --title="PX4 - Drone" \
-  -- \
-  bash -lc \
-  'cd "{PX4_DIR}"
-   export PX4_GZ_STANDALONE=1
-   export PX4_GZ_WORLD="$WORLD"
-   export PX4_GZ_MODEL_NAME="{DRONE_BRIDGE_MODEL_NAME}"
-   export PX4_SYS_AUTOSTART={DRONE_AUTOSTART_ID}
-   exec "{PX4_BIN}" -i 0' &
+(
+  unset PX4_GZ_MODEL PX4_SIM_MODEL
+  export PX4_GZ_STANDALONE=1
+  export PX4_GZ_WORLD="$WORLD"
+  export PX4_GZ_MODEL_NAME="{DRONE_BRIDGE_MODEL_NAME}"
+  export PX4_SYS_AUTOSTART={autostart}
+  exec {quote(PX4_BIN)} -d -i 0 -w {quote(str(runtime_dir))} {quote(str(PX4_ROOTFS / "etc"))}
+) &
 
 PID_DRONE=$!
 
@@ -378,7 +396,7 @@ SIM_PIDS+=("$PID_DRONE")
 
 set +e
 
-wait -n "$PID_GZ" "$PID_DRONE"
+wait -n "${{SIM_PIDS[@]}}"
 
 status=$?
 
@@ -408,207 +426,62 @@ def preparar_e_iniciar(context, *args, **kwargs):
         .perform(context)
         .lower() == "true"
     )
+    gui = LaunchConfiguration("gui").perform(context).lower() == "true"
+    airframes = PX4_ROOTFS / "etc/init.d-posix/airframes"
+    autostart = "4022" if (airframes / "4022_gz_x500_cabo").is_file() else "4001"
 
+    required = [
+        ROS_SETUP, PX4_WORLD_SDF,
+        CONNECTION_WORLD_SDF,
+        Path(MODELS_SIM_DIR) / "x500_cabo/model.sdf",
+        Path(MODELS_SIM_DIR) / "poste_catenaria/model.sdf",
+    ]
+    if not so_sincronizar:
+        required.extend((PX4_BIN, airframes / (
+            "4022_gz_x500_cabo" if autostart == "4022" else "4001_gz_x500"
+        )))
+    for path in required:
+        if not Path(path).is_file():
+            return abortar(acoes, f"arquivo ou executavel nao encontrado: {path}")
 
-    # --------------------------------------------------
-    # Geração do cabo
-    # --------------------------------------------------
-
-    if gerar_cabo:
-
-        acoes.append(
-            LogInfo(
-                msg="[start_px4] Gerando o modelo do cabo..."
-            )
-        )
-
-        try:
-
-            resultado = subprocess.run(
+    try:
+        build_dir = PROJECT_ROOT / "build"
+        build_dir.mkdir(exist_ok=True)
+        runtime_dir = Path(tempfile.mkdtemp(prefix="px4-poste-", dir=build_dir))
+        if gerar_cabo:
+            subprocess.run(
                 [
                     "python3",
                     BUILD_TETHER_SCRIPT,
                     "--parameters",
                     CATENARY_TETHER_PARAMETERS,
+                    "--output-dir",
+                    str(runtime_dir / "cabo"),
                 ],
                 capture_output=True,
                 text=True,
                 timeout=120,
-                check=False,
+                check=True,
             )
+        else:
+            shutil.copytree(Path(MODELS_SIM_DIR) / "cabo", runtime_dir / "cabo")
+        montar_mundo_px4(runtime_dir / "default.sdf")
+        if so_sincronizar:
+            return [LogInfo(msg=f"[start_px4] Cenario preparado em {runtime_dir}")]
+        script = montar_script_inicializacao(runtime_dir, gui, autostart)
+    except subprocess.CalledProcessError as erro:
+        return abortar(acoes, f"build_tether.py falhou: {erro.stderr}")
+    except (OSError, ET.ParseError, ValueError, subprocess.TimeoutExpired) as erro:
+        return abortar(acoes, str(erro))
 
-        except (OSError, subprocess.TimeoutExpired) as erro:
-
-            return abortar(
-                acoes,
-                f"não foi possível gerar o cabo: {erro}",
-            )
-
-        if resultado.returncode != 0:
-
-            return abortar(
-                acoes,
-                f"build_tether.py falhou:\\n{resultado.stderr}",
-            )
-
-
-    # --------------------------------------------------
-    # Verificação dos arquivos necessários
-    # --------------------------------------------------
-
-    for caminho in (
-
-        os.path.join(
-            MODELS_SIM_DIR,
-            DRONE_MODEL_NAME,
-            "model.sdf",
-        ),
-
-        os.path.join(
-            MODELS_SIM_DIR,
-            "cabo",
-            "model.sdf",
-        ),
-
-        CONNECTION_WORLD_SDF,
-
-        PX4_WORLD_SDF,
-
-        os.path.join(
-            MODELS_SIM_DIR,
-            "poste_catenaria",
-            "model.sdf",
-        ),
-
-        PX4_BIN,
-
-    ):
-
-        if not os.path.exists(caminho):
-
-            return abortar(
-                acoes,
-                f"arquivo ou executável não encontrado: {caminho}",
-            )
-
-
-    # --------------------------------------------------
-    # Sincronização dos modelos com o PX4
-    # --------------------------------------------------
-
-    try:
-
-        sincronizar_pasta(
-            os.path.join(
-                MODELS_SIM_DIR,
-                DRONE_MODEL_NAME,
-            ),
-
-            os.path.join(
-                PX4_MODELS_DIR,
-                "x500_cabo",
-            ),
-        )
-
-        sincronizar_pasta(
-            os.path.join(
-                MODELS_SIM_DIR,
-                "cabo",
-            ),
-
-            os.path.join(
-                PX4_MODELS_DIR,
-                "cabo",
-            ),
-        )
-
-    except OSError as erro:
-
-        return abortar(
-            acoes,
-            f"falha ao sincronizar os modelos: {erro}",
-        )
-
-
-    # --------------------------------------------------
-    # Verificação dos airframes
-    # --------------------------------------------------
-
-    for airframe in (
-
-        os.path.join(
-            AIRFRAME_DIR,
-            f"{DRONE_AUTOSTART_ID}_gz_{DRONE_AIRFRAME_MODEL_NAME}",
-        ),
-
-    ):
-
-        if not os.path.isfile(airframe):
-
-            return abortar(
-                acoes,
-                f"airframe PX4 não encontrado: {airframe}",
-            )
-
-
-    # --------------------------------------------------
-    # Opção de apenas sincronizar
-    # --------------------------------------------------
-
-    if so_sincronizar:
-
-        acoes.append(
-            LogInfo(
-                msg="[start_px4] Modelos sincronizados; nenhum processo foi iniciado."
-            )
-        )
-
-        return acoes
-
-
-    # --------------------------------------------------
-    # Montagem do mundo
-    # --------------------------------------------------
-
-    try:
-
-        montar_mundo_px4()
-
-    except (OSError, ET.ParseError, ValueError) as erro:
-
-        return abortar(
-            acoes,
-            f"não foi possível montar o mundo PX4 com a junta SDF: {erro}",
-        )
-
-
-    # --------------------------------------------------
-    # Inicialização
-    # --------------------------------------------------
-
-    script_simulacao = montar_script_inicializacao()
-
-    acoes.extend([
-
-        LogInfo(
-            msg="[start_px4] Abrindo um terminal para Gazebo, ponte ROS-Gazebo, PX4 do drone e poste fixo."
-        ),
-
-        ExecuteProcess(
-
-            cmd=[
-                "bash",
-                "-lc",
-                script_simulacao,
-            ],
-
-            output="screen",
-
-        ),
-
-    ])
-
-    return acoes
+    processo = ExecuteProcess(cmd=["bash", "-c", script], output="screen")
+    return [
+        LogInfo(msg=f"[start_px4] Cenario: {runtime_dir} | ROS 2: {ROS_DISTRO}"),
+        RegisterEventHandler(OnProcessExit(
+            target_action=processo, on_exit=[EmitEvent(event=Shutdown())],
+        )),
+        processo,
+    ]
 
 
 # ============================================================
@@ -628,8 +501,10 @@ def generate_launch_description():
         DeclareLaunchArgument(
             "so_sincronizar",
             default_value="false",
-            description="Sincroniza os modelos com o PX4 sem iniciar Gazebo ou PX4.",
+            description="Prepara o mundo e o cabo sem iniciar Gazebo ou PX4.",
         ),
+
+        DeclareLaunchArgument("gui", default_value="true"),
 
         OpaqueFunction(
             function=preparar_e_iniciar

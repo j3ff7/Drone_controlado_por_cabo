@@ -214,7 +214,72 @@ O pacote ROS 2 é esperado em:
 
 O PX4 fornece suporte nativo a simulações SITL e integração com Gazebo.
 
-🚀 Executando a Simulação
+## Execução local com Humble e Gazebo Garden
+
+Nesta máquina, o launch encontra o projeto e o checkout
+`px4/PX4-Autopilot` automaticamente. Para outro checkout PX4, use
+`PX4_AUTOPILOT_DIR`. O SITL precisa estar compilado (`make px4_sitl`).
+O launch usa `4022_gz_x500_cabo` quando presente no build PX4 ou cai para
+`4001_gz_x500`, conectando ao modelo `x500_cabo` já carregado no Gazebo.
+Não é necessário abrir um GNOME Terminal.
+
+Em Humble, a ponte padrão para Fortress não recebe os dados do Gazebo
+Garden. A ponte Garden pode ser extraída para o usuário sem substituir a
+ponte do sistema. Com o repositório apt da OSRF já configurado:
+
+```bash
+mkdir -p "$HOME/.local/share/drone-cabo/garden-bridge"
+download_dir="$(mktemp -d)"
+(
+  cd "$download_dir" &&
+  apt download ros-humble-ros-gzgarden-bridge ros-humble-ros-gzgarden-interfaces &&
+  for package in ./*.deb; do
+    dpkg-deb -x "$package" "$HOME/.local/share/drone-cabo/garden-bridge" || exit
+  done
+)
+```
+
+O launch procura a ponte extraída nesse diretório. Para outro local, defina
+`DRONE_CABO_GZ_BRIDGE_PREFIX` para o prefixo que contém
+`lib/ros_gz_bridge/parameter_bridge`.
+
+**Terminal 1:**
+
+```bash
+cd /home/lima/codes/ic/drone-cabo
+source /opt/ros/humble/setup.bash
+colcon --log-base log/dev-aluno build --base-paths src/pacote_do_drone \
+  --build-base build/dev-aluno --install-base install/dev-aluno \
+  --symlink-install --packages-select pacote_do_drone
+source install/dev-aluno/local_setup.bash
+ros2 launch pacote_do_drone start_poste.launch.py
+```
+
+O mundo, o cabo regenerado e o log da execução ficam em `build/px4-poste-*`,
+sem gravar por cima dos modelos na árvore PX4. Use `gui:=false` para rodar
+sem interface, ou `so_sincronizar:=true` para apenas preparar os arquivos.
+
+**Terminal 2:**
+
+```bash
+source /opt/ros/humble/setup.bash
+ros2 topic echo --once /world/default/pose/info
+ros2 topic echo --once /cabo/tensao_ancora
+ros2 topic echo --once /cabo/tensao_ponta
+```
+
+Confira as entidades `x500_cabo` e `poste_catenaria` na interface. As poses
+devem conter nomes e tempo simulado. `tensao_ancora` mede no lado do drone;
+`tensao_ponta`, no lado do poste. Encerre com Ctrl+C no Terminal 1.
+Essa checagem não arma o veículo nem executa a missão OFFBOARD.
+
+A validação de startup local observou cerca de 4 cm de deslocamento inicial
+do poste em relação ao SDF e um aviso do Garden sobre `cabo_poste_joint`.
+A presença dos tópicos não valida o poste como referência física fixa.
+A missão OFFBOARD também requer `px4_msgs` compatível e um agente Micro XRCE-DDS;
+estes componentes não fazem parte do teste de startup.
+
+🚀 Executando a Simulação (instruções originais para Jazzy)
 
 1. Clonar o projeto
 
