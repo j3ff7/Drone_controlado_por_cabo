@@ -23,12 +23,16 @@ def generate_launch_description():
                 description="Prepare the models without starting Gazebo or PX4.",
             ),
             DeclareLaunchArgument("gui", default_value="true"),
+            DeclareLaunchArgument("angle_sensors", default_value="true"),
+            DeclareLaunchArgument("angle_sensor_config", default_value=""),
             IncludeLaunchDescription(
                 PythonLaunchDescriptionSource(start_px4),
                 launch_arguments={
                     "regenerate_tether": LaunchConfiguration("regenerate_tether"),
                     "prepare_only": LaunchConfiguration("prepare_only"),
                     "gui": LaunchConfiguration("gui"),
+                    "angle_sensors": LaunchConfiguration("angle_sensors"),
+                    "angle_sensor_config": LaunchConfiguration("angle_sensor_config"),
                 }.items(),
             ),
         ]

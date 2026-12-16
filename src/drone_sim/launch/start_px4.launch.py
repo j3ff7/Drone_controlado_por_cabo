@@ -20,6 +20,7 @@ from launch.actions import (
 from launch.events import Shutdown
 from launch.event_handlers import OnProcessExit
 from launch.substitutions import LaunchConfiguration
+from launch_ros.actions import Node
 
 
 # ============================================================
@@ -481,12 +482,23 @@ def prepare_and_launch(context, *args, **kwargs):
         return abort_launch(actions, str(error))
 
     process = ExecuteProcess(cmd=["bash", "-c", script], output="screen")
+    sensor_actions = []
+    if LaunchConfiguration("angle_sensors").perform(context).lower() == "true":
+        config = LaunchConfiguration("angle_sensor_config").perform(context)
+        arguments = ["--config", config] if config else []
+        if gui:
+            arguments.append("--markers")
+        sensor_actions.append(Node(
+            package="drone_sim", executable="tether_angle_sensor",
+            arguments=arguments, output="screen",
+        ))
     return [
         LogInfo(msg=f"[start_px4] Scenario: {runtime_dir} | ROS 2: {ROS_DISTRO}"),
         RegisterEventHandler(OnProcessExit(
             target_action=process, on_exit=[EmitEvent(event=Shutdown())],
         )),
         process,
+        *sensor_actions,
     ]
 
 
@@ -511,6 +523,14 @@ def generate_launch_description():
         ),
 
         DeclareLaunchArgument("gui", default_value="true"),
+        DeclareLaunchArgument(
+            "angle_sensors", default_value="true",
+            description="Publish both virtual tether angle sensors.",
+        ),
+        DeclareLaunchArgument(
+            "angle_sensor_config", default_value="",
+            description="Optional JSON sensor configuration path.",
+        ),
 
         OpaqueFunction(
             function=prepare_and_launch

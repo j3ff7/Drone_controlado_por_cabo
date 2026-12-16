@@ -1,0 +1,185 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=22mm]{geometry}
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage[hidelinks]{hyperref}
+\graphicspath{{figures/}}
+
+\title{Virtual Tether Angle Sensor Validation\\
+  \large Symmetric and asymmetric catenaries on a rover orbit}
+\author{rlima.rogerio}
+\date{15 December 2026}
+
+\begin{document}
+\maketitle
+
+\section{Test setup}
+The Gazebo Garden test uses a Mecanum rover and a fixed anchor at the origin.
+The rover completes a counterclockwise orbit of radius \(2.30\,\mathrm{m}\)
+at \(0.15\,\mathrm{m/s}\) with its heading held along world \(+X\).
+Both runs include an eight-second settling period before motion.
+The cable has uniform linear density \(0.04\,\mathrm{kg/m}\), with
+spherical couplings at the masts and the same internal joint parameters
+in both cases. There is one instance of the same virtual sensor at each
+mast. The rover mast is not a load-bearing model of a real mast; its visual
+adds neither mass nor contact geometry. Figure~\ref{fig:asymmetric-setup}
+shows the asymmetric mounting geometry in Gazebo.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=.88\linewidth]{asymmetric_setup.png}
+\caption{Gazebo perspective view of the asymmetric setup, with the rover
+stationary at its starting position. The tether hangs between the fixed
+0.50 m anchor (left) and the 1.00 m mast on the rover (right). The rover
+attachment is 1.20 m above the floor. The colored axes show the two virtual
+sensor frames.}
+\label{fig:asymmetric-setup}
+\end{figure}
+
+\begin{center}
+\begin{tabular}{lrr}
+\toprule
+Quantity & Symmetric & Asymmetric \\
+\midrule
+Anchor attachment height (m) & 0.50 & 0.50 \\
+Rover mast length above deck (m) & 0.30 & 1.00 \\
+Rover attachment height above floor (m) & 0.50 & 1.20 \\
+Segments (0.08 m each) & 30 & 32 \\
+Cable length (m) & 2.40 & 2.56 \\
+Length minus endpoint distance at spawn (m) & 0.100 & 0.156 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{Reference and comparison}
+The recorder synchronizes the rover world pose, mast transforms, and both
+sensor readings by simulation timestamp. The virtual sensors take the
+direction of the first and last cable spans, pointing from each mast into
+the cable. The orientation of each terminal link provides a separate
+cross-check of that direction in the discretized Gazebo model.
+
+MATLAB also computes the reference for a uniform, inextensible,
+free-hanging cable in quasi-static equilibrium. For cable length \(L\),
+horizontal separation \(D\), and height difference \(\Delta z\), it solves
+\[
+2a\sinh\left(\frac{D}{2a}\right)=\sqrt{L^2-(\Delta z)^2}.
+\]
+The inward endpoint tangents are rotated into their respective sensor
+frames. For a local tangent \((t_x,t_y,t_z)\), the azimuth is
+\(\operatorname{atan2}(t_y,t_x)\) and the positive-down elevation is
+\(\operatorname{atan2}(-t_z,\sqrt{t_x^2+t_y^2})\), both reported in degrees.
+Azimuth residuals are wrapped to \([-180,180)\) degrees. The analytic
+reference uses no measured angles or simulated link orientations.
+Its residuals include differences between a continuous equilibrium cable
+and a moving discretized chain, so they are not a sensor-only error.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=.82\linewidth]{profiles.pdf}
+\caption{Ideal catenary profiles from measured mounts during settling.
+The plots show the analytic reference, not simulated link positions.}
+\end{figure}
+
+\section{Results}
+Both headless runs completed a full orbit in \(108.3\,\mathrm{s}\) of
+simulated time including settling. The comparison uses all recorded
+samples, including startup and stop: 3,300 for the symmetric case and
+3,302 for the asymmetric case. Both reference curves remained above
+the floor. The sampled minimum simulated cable clearance estimates were
+0.198 and \(0.371\,\mathrm{m}\), respectively. The maximum mast-to-endpoint
+gap was below \(1\,\mu\mathrm{m}\) in both runs. The rover held the
+2.30 m radius within 0.28 and 0.18 mm, respectively, and its heading
+within \(0.001^\circ\) in both runs.
+
+\begin{center}
+\begin{tabular}{lrrrr}
+\toprule
+& \multicolumn{2}{c}{Symmetric} & \multicolumn{2}{c}{Asymmetric} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+Angle & RMS & Max.\ absolute & RMS & Max.\ absolute \\
+\midrule
+Anchor azimuth   & 0.050 & 0.387 & 0.099 & 0.461 \\
+Anchor elevation & 0.828 & 1.126 & 1.231 & 2.393 \\
+Rover azimuth    & 0.057 & 0.441 & 0.117 & 0.659 \\
+Rover elevation  & 0.747 & 1.125 & 0.619 & 2.250 \\
+\bottomrule
+\end{tabular}
+\end{center}
+\noindent Residuals against the ideal catenary, in degrees.
+
+At approximately \(t=7\,\mathrm{s}\), before motion, the symmetric case
+gave measured elevations of \(27.08^\circ\) (anchor) and \(27.16^\circ\)
+(rover), compared with \(27.90^\circ\) at both ends in theory.
+In the asymmetric case the respective measurements were \(19.94^\circ\)
+and \(45.49^\circ\), compared with \(20.40^\circ\) and \(46.74^\circ\).
+All four angle channels agreed with the independent terminal-link
+orientation calculation within \(0.001^\circ\) in both runs. This
+validates the angle and frame calculation within the simulation; it
+does not establish measurement accuracy for physical hardware.
+
+\subsection{Circular motion around the anchor}
+The asymmetric run completed \(360.02^\circ\) counterclockwise. The
+first motion sample was at \(8.016\,\mathrm{s}\), and all three body
+velocity commands were zero at the final sample (\(108.340\,\mathrm{s}\)).
+The final sampled rover position was \(0.82\,\mathrm{mm}\) from the
+first. Across the 1,965 orbit samples, the radial tracking error was
+\(0.150\,\mathrm{mm}\) RMS and \(0.173\,\mathrm{mm}\) maximum absolute.
+The maximum heading error was \(0.000104^\circ\).
+Figure~\ref{fig:orbit-tracking} uses the chassis pose reported by Gazebo,
+which is also the feedback used by the controller. These tracking errors
+describe the simulated run, not real rover odometry accuracy.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{asymmetric_orbit.pdf}
+\caption{Asymmetric tether run: measured planar trajectory and 2.30 m
+reference circle (left); signed radial error and heading error (right).
+The heading target is world \(+X\), independent of the direction of travel.}
+\label{fig:orbit-tracking}
+\end{figure}
+
+\begin{figure}[p]
+\centering
+\includegraphics[width=\linewidth]{symmetric_angles.pdf}
+\caption{Symmetric case. Measured and predicted angles (left); measured
+minus theoretical angles (right). Azimuth is unwrapped for display.}
+\end{figure}
+
+\begin{figure}[p]
+\centering
+\includegraphics[width=\linewidth]{asymmetric_angles.pdf}
+\caption{Asymmetric case with a 1 m rover mast. Same comparison and
+conventions as for the symmetric case.}
+\end{figure}
+
+\section{Reproduction}
+From the \texttt{drone-cabo} repository root, build and launch the
+asymmetric rover orbit with the ROS 2 Humble and Gazebo Garden bridge
+already installed:
+\begin{verbatim}
+source /opt/ros/humble/setup.bash
+colcon --log-base log/drone-sim build --base-paths src/drone_sim \
+  --build-base build/drone-sim --install-base install/drone-sim \
+  --symlink-install --packages-select drone_sim
+source install/drone-sim/local_setup.bash
+ros2 launch drone_sim rover_orbit.launch.py \
+  tether:=true tether_case:=asymmetric \
+  csv_path:=build/rover-tether-asymmetric/orbit.csv
+\end{verbatim}
+The GUI opens by default; add \texttt{gui:=false} for the headless
+run reported here. The rover stops after one lap. Press Ctrl+C to
+close Gazebo. Neither test starts PX4.
+
+To repeat the angle assessment, source ROS 2 and the overlay in a separate
+terminal and start this recorder before launching Gazebo:
+\begin{verbatim}
+python3 src/drone_sim/scripts/check_rover_tether.py \
+  build/rover-tether-asymmetric/measurements.csv \
+  --tether-case asymmetric --duration 112
+\end{verbatim}
+For the symmetric run, use \texttt{symmetric} in both commands and the
+\path{build/rover-tether-symmetric} output directory. The MATLAB scripts
+\path{plot_rover_orbit_tracking.m} and
+\path{plot_rover_tether_validation.m} regenerate the figures.
+\end{document}

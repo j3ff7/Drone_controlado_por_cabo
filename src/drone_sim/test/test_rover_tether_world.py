@@ -1,0 +1,54 @@
+"""Check the generated chain topology and mast endpoints."""
+
+import json
+import shutil
+from pathlib import Path
+import xml.etree.ElementTree as ET
+
+import pytest
+
+from drone_sim.rover_tether_world import build_world, write_sensor_config
+
+
+@pytest.mark.parametrize(("case", "mast", "height", "links"), [
+    ("symmetric", 0.30, 0.50, 30),
+    ("asymmetric", 1.00, 1.20, 32),
+])
+def test_world_has_one_joint_tree_and_aligned_sensor_mounts(tmp_path, case, mast, height, links):
+    source = Path(__file__).resolve().parents[1]
+    package = tmp_path / "share"
+    package.mkdir()
+    for name in ("models", "worlds"):
+        (package / name).symlink_to(source / name, target_is_directory=True)
+    shutil.copytree(source / "tether_package/parameters", package / "parameters")
+    floor_contacts = case == "asymmetric"
+    world = ET.parse(build_world(package, tmp_path, 2.30, case,
+                                 floor_contacts=floor_contacts)).find("world")
+    model = world.find("model[@name='orbit_rover']")
+    joints = model.findall("joint")
+    parents = {joint.findtext("child"): joint.findtext("parent") for joint in joints}
+    assert len(parents) == len(joints) == len(model.findall("link"))
+    for link in parents:
+        visited = set()
+        while link != "world":
+            assert link not in visited
+            visited.add(link)
+            link = parents[link]
+
+    assert len([link for link in parents if link.startswith("segment_")]) == links
+    contact_system = world.find("plugin[@filename='gz-sim-contact-system']")
+    assert (contact_system is not None) == floor_contacts
+    contact_sensors = model.findall("link/sensor[@type='contact']")
+    assert len(contact_sensors) == (links if floor_contacts else 0)
+    assert all(sensor.findtext("contact/collision") == "collision" for sensor in contact_sensors)
+    mast_visual = model.find("link[@name='base_link']/visual[@name='orbit_mast']")
+    assert float(mast_visual.findtext("geometry/cylinder/length")) == pytest.approx(mast)
+    config = json.loads(write_sensor_config(package, tmp_path, case).read_text())
+    assert {sensor["name"]: sensor["mount_xyz_m"][2] for sensor in config["sensors"]} == {
+        "anchor": 0.50, "rover": height,
+    }
+    for name, x, z in (("tether_root", -2.30, 0.50), ("tether_tip", 0.0, height)):
+        xyz = [float(value) for value in model.findtext(f"link[@name='{name}']/pose").split()[:3]]
+        assert xyz == pytest.approx([x, 0.0, z])
+    assert model.find("joint[@name='joint_1']").get("type") == "ball"
+    assert model.find("joint[@name='tip_joint']").get("type") == "ball"

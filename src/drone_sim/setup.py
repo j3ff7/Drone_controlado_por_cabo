@@ -30,6 +30,7 @@ setup(
 
         # Install drone models and meshes
         (os.path.join('share', package_name, 'models/cable_reel'), glob('models/cable_reel/*.*')),
+        (os.path.join('share', package_name, 'models/orbit_rover'), glob('models/orbit_rover/*.*')),
         (os.path.join('share', package_name, 'models/custom_drone'), glob('models/custom_drone/*.*')),
         (os.path.join('share', package_name, 'models/custom_drone/meshes'), glob('models/custom_drone/meshes/*.*')),
     ],
@@ -54,6 +55,8 @@ setup(
             'validation_collector = drone_sim.validation_collector:main',
             'validate_telemetry = drone_sim.validate_telemetry:main',
             'tether_telemetry = drone_sim.tether_telemetry:main',
+            'tether_angle_sensor = drone_sim.tether_angle_sensor:main',
+            'rover_orbit = drone_sim.rover_orbit:main',
             'post_tether_telemetry = drone_sim.tether_telemetry:main_post',
             'post_telemetry_collector = drone_sim.post_telemetry_collector:main',
         ],

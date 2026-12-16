@@ -1,0 +1,26 @@
+{
+  "pose_topic": "/world/default/pose/info",
+  "world_frame": "world",
+  "axis_length_m": 0.12,
+  "arrow_length_m": 0.16,
+  "sensors": [
+    {
+      "name": "drone",
+      "frame_id": "drone_tether_sensor",
+      "mount": {"model": "x500_tethered", "link": "tether_root"},
+      "mount_xyz_m": [0.0, 0.0, 0.0],
+      "mount_rpy_deg": [0.0, 0.0, 0.0],
+      "direction_from": {"model": "x500_tethered", "link": "segment_1"},
+      "direction_to": {"model": "x500_tethered", "link": "segment_2"}
+    },
+    {
+      "name": "anchor",
+      "frame_id": "anchor_tether_sensor",
+      "mount": {"model": "catenary_post"},
+      "mount_xyz_m": [0.0, 0.0, 0.1515],
+      "mount_rpy_deg": [0.0, 0.0, 0.0],
+      "direction_from": {"model": "x500_tethered", "link": "tether_tip"},
+      "direction_to": {"model": "x500_tethered", "last_segment_prefix": "segment_"}
+    }
+  ]
+}

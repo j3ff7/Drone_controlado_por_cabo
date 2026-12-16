@@ -1,0 +1,26 @@
+{
+  "pose_topic": "/world/rover_orbit/pose/info",
+  "world_frame": "world",
+  "axis_length_m": 0.19,
+  "arrow_length_m": 0.24,
+  "sensors": [
+    {
+      "name": "anchor",
+      "frame_id": "orbit_anchor_tether_sensor",
+      "mount": {"model": "orbit_anchor"},
+      "mount_xyz_m": [0.0, 0.0, 0.50],
+      "mount_rpy_deg": [0.0, 0.0, 0.0],
+      "direction_from": {"model": "orbit_rover", "link": "segment_1"},
+      "direction_to": {"model": "orbit_rover", "link": "segment_2"}
+    },
+    {
+      "name": "rover",
+      "frame_id": "orbit_rover_tether_sensor",
+      "mount": {"model": "orbit_rover"},
+      "mount_xyz_m": [0.0, 0.0, 0.50],
+      "mount_rpy_deg": [0.0, 0.0, 0.0],
+      "direction_from": {"model": "orbit_rover", "link": "tether_tip"},
+      "direction_to": {"model": "orbit_rover", "last_segment_prefix": "segment_"}
+    }
+  ]
+}

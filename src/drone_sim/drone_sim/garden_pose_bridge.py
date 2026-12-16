@@ -39,12 +39,21 @@ def convert_poses(message):
 
 def main():
     rclpy.init(signal_handler_options=SignalHandlerOptions.NO)
-    signal.signal(signal.SIGTERM, signal.default_int_handler)
+
+    def stop(*_):
+        # A launch shutdown can deliver SIGINT twice to a foreground process.
+        signal.signal(signal.SIGINT, signal.SIG_IGN)
+        signal.signal(signal.SIGTERM, signal.SIG_IGN)
+        raise KeyboardInterrupt
+
+    signal.signal(signal.SIGINT, stop)
+    signal.signal(signal.SIGTERM, stop)
     node = Node("garden_pose_bridge")
     try:
-        publisher = node.create_publisher(TFMessage, POSE_TOPIC, 10)
+        pose_topic = node.declare_parameter("pose_topic", POSE_TOPIC).value
+        publisher = node.create_publisher(TFMessage, pose_topic, 10)
         with subprocess.Popen(
-            ["gz", "topic", "--force-version", "12", "-e", "-t", POSE_TOPIC,
+            ["gz", "topic", "--force-version", "12", "-e", "-t", pose_topic,
              "--json-output"],
             stdout=subprocess.PIPE, text=True,
         ) as gazebo:
