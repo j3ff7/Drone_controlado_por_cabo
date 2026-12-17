@@ -80,6 +80,18 @@ the anchor as a fixed physical reference.
 
 ## Virtual tether angle sensors
 
+To add a sensor to another Gazebo robot, follow the
+[integration tutorial](docs/TETHER_ANGLE_SENSOR_INTEGRATION.md).
+For the sensor setup and rover experiments in Portuguese, see the
+[student reproduction guide](docs/GUIA_SENSOR_ANGULAR_E_TESTES_ROVER.md).
+For terminal force measurements, see the hanging-tether calibrations:
+[free end](docs/TETHER_TENSION_STAGE_1.md) and
+[proof mass](docs/TETHER_TENSION_STAGE_2.md). The
+[horizontal drop](docs/TETHER_TENSION_STAGE_3.md) checks damping and
+records the transient loads at both joints.
+The [cable-only wind test](docs/TETHER_WIND_TEST.md) checks the response
+to a lateral wind pulse and the return toward static equilibrium.
+
 `start_post.launch.py` starts one sensor instance per endpoint. RGB axes
 (+X red, +Y green, +Z blue) show each sensor frame in Gazebo; the yellow
 arrow shows the local cable direction into the tether. These are GUI
