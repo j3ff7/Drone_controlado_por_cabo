@@ -244,6 +244,25 @@ tip_limit_xml = f"""
           <lower>{-tip_limit_rad:.6f}</lower>
           <upper>{tip_limit_rad:.6f}</upper>
         </limit>"""
+tip_joint_type = str(params.get("tip_joint_type", "universal"))
+if tip_joint_type not in ("universal", "ball"):
+    raise ValueError("tip_joint_type must be 'universal' or 'ball'.")
+
+
+def tip_axes_xml(dynamics_xml):
+    """A ball joint has no axes or limits; it isolates the terminal stops for A/B tests."""
+    if tip_joint_type == "ball":
+        return ""
+    return f"""
+        <axis>
+          <xyz>0 1 0</xyz>{tip_limit_xml}
+          {dynamics_xml}
+        </axis>
+        <axis2>
+          <xyz>0 0 1</xyz>{tip_limit_xml}
+          {dynamics_xml}
+        </axis2>"""
+
 
 sdf = f"""<?xml version="1.0" ?>
 <sdf version="1.8">
@@ -404,18 +423,10 @@ sdf += f"""
         </inertial>
       </link>
 
-      <joint name="tip_joint" type="universal">
+      <joint name="tip_joint" type="{tip_joint_type}">
         <parent>{parent_link}</parent>
         <child>tether_tip</child>
-        <pose>0 0 0 0 0 0</pose>
-        <axis>
-          <xyz>0 1 0</xyz>{tip_limit_xml}
-          {dynamics_xml}
-        </axis>
-        <axis2>
-          <xyz>0 0 1</xyz>{tip_limit_xml}
-          {dynamics_xml}
-        </axis2>
+        <pose>0 0 0 0 0 0</pose>{tip_axes_xml(dynamics_xml)}
         <sensor name="tip_force_sensor" type="force_torque">
           <always_on>true</always_on>
           <update_rate>50</update_rate>

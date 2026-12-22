@@ -3,6 +3,7 @@
 import argparse
 from collections import OrderedDict
 import csv
+import json
 import math
 from pathlib import Path
 import time
@@ -69,7 +70,7 @@ def angles(vector):
             math.degrees(math.atan2(-vector[2], horizontal)))
 
 
-def measure(poses, anchor, rover, mounts):
+def measure(poses, anchor, rover, mounts, rod_axes=None):
     chassis = poses["orbit_rover"]
     position = vector_xyz(chassis.translation)
     last = max((key for key in poses if key.startswith("segment_")),
@@ -80,7 +81,8 @@ def measure(poses, anchor, rover, mounts):
         mount = mounts[end]
         mount_values.extend((*vector_xyz(mount.translation), mount.rotation.x,
                              mount.rotation.y, mount.rotation.z, mount.rotation.w))
-        axis = apply_rotation(poses[link].rotation, (sign, 0, 0))
+        rod_axis = rod_axes[link] if rod_axes is not None else (1, 0, 0)
+        axis = apply_rotation(poses[link].rotation, tuple(sign*v for v in rod_axis))
         world_axis = apply_rotation(chassis.rotation, axis)
         link_angles[end] = angles(apply_rotation(mount.rotation, world_axis, inverse=True))
     anchor_az, anchor_el = link_angles["anchor"]
@@ -119,6 +121,8 @@ def main():
     parser.add_argument("--duration", type=float, default=112.0, help="Simulated seconds.")
     parser.add_argument("--startup-timeout", type=float, default=45.0, help="Wall seconds.")
     parser.add_argument("--tether-case", choices=TETHER_CASES, default="symmetric")
+    parser.add_argument("--tether-links", type=int)
+    parser.add_argument("--rod-axes", type=Path)
     args = parser.parse_args()
     if not math.isfinite(args.duration) or args.duration <= 0:
         parser.error("--duration must be positive and finite.")
@@ -128,14 +132,17 @@ def main():
     node = rclpy.create_node("check_rover_tether")
     _, link_count = TETHER_CASES[args.tether_case]
     tether_length = link_count * LINK_LENGTH_M
+    if args.tether_links is not None:
+        link_count = args.tether_links
     expected_segments = {f"segment_{i}" for i in range(1, link_count + 1)}
+    rod_axes = None
     pending = OrderedDict()
     start = latest_stamp = None
     count = 0
     wall = time.monotonic()
 
     def receive(stamp, key, value):
-        nonlocal start, latest_stamp, wall, count
+        nonlocal start, latest_stamp, wall, count, rod_axes
         sample = pending.setdefault(stamp, {})
         sample[key] = value
         if len(pending) > 150:
@@ -151,10 +158,12 @@ def main():
             raise RuntimeError(f"Live chain does not match --tether-case {args.tether_case}.")
         if latest_stamp is not None and stamp <= latest_stamp:
             return
+        if args.rod_axes is not None and rod_axes is None:
+            rod_axes = json.loads(args.rod_axes.read_text())
         if start is None:
             start = stamp
         writer.writerow(((stamp - start) * 1e-9, stamp, tether_length, *measure(
-            sample["poses"], sample["anchor"], sample["rover"], sample["mounts"],
+            sample["poses"], sample["anchor"], sample["rover"], sample["mounts"], rod_axes,
         )))
         latest_stamp = stamp
         count += 1

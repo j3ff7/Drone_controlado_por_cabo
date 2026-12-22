@@ -6,10 +6,10 @@
 \usepackage[hidelinks]{hyperref}
 \graphicspath{{figures/}}
 
-\title{Virtual Tether Angle Sensor Validation\\
-  \large Symmetric and asymmetric catenaries on a rover orbit}
+\title{Virtual Tether Sensor Validation\\
+  \large Rover and X500 experiments}
 \author{rlima.rogerio}
-\date{15 December 2026}
+\date{20 December 2026}
 
 \begin{document}
 \maketitle
@@ -139,6 +139,350 @@ The heading target is world \(+X\), independent of the direction of travel.}
 \label{fig:orbit-tracking}
 \end{figure}
 
+\subsection{Link-count sweep: real-time factor and DART startup}
+\label{sec:link-count-sweep}
+The symmetric fixed-heading orbit was repeated with 30, 60, and 90
+links, independently of the baseline angle comparisons above. Cable
+length (2.40 m), distributed mass (96 g), support geometry, orbit radius
+(2.30 m), and reference speed (0.15 m/s) were held constant. The
+simulations used Gazebo Garden 7.9.0 with DART and a 1 ms physics step.
+They ran serially without a GUI or real-time pacing. The real-time
+factor (RTF) is the ratio of elapsed simulation time to elapsed wall
+time from Gazebo world statistics over the recorded motion interval
+(approximately 100 simulated seconds in each completed run). There
+was one run per link count and frame convention; the RTF results are
+indicative, not a repeatability estimate.
+
+\begin{table}[htbp]
+\centering
+\caption{Symmetric rover orbit with the original and neutral initial
+link frames. A dash indicates that startup aborted before motion and
+no motion RTF could be measured.}
+\label{tab:rover-link-sweep}
+\begin{tabular}{rlrlrr}
+\toprule
+& \multicolumn{2}{c}{Original frames}
+& \multicolumn{3}{c}{Neutral frames} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-6}
+Links & Result & RTF & Result & RTF & Travel (deg) \\
+\midrule
+30 & Complete & 2.51 & Complete & 2.11 & 360.01 \\
+60 & Startup abort & --- & Complete & 1.27 & 360.03 \\
+90 & Startup abort & --- & Complete & 0.93 & 360.02 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+With the original curved assembly, the 60- and 90-link models aborted
+before the rover moved. The DART log identifies the failing check:
+\begin{verbatim}
+Joint::setTransformFromParentBodyNode: verifyTransform(_T)
+\end{verbatim}
+The corrected assembly starts the
+segment frames with identity rotation, expressing the rod geometry,
+inertia, and joint axes in the new frames while preserving the initial
+curve and attachment points. Both refined chains then completed the
+orbit. The comparison shows sensitivity to the frame construction
+but does not isolate the contribution of numerical rounding.
+
+Both angle sensors produced synchronized samples during all three
+neutral-frame runs (3,005, 3,947, and 3,537 samples for 30, 60, and 90
+links, respectively). The 90-link model did not sustain real-time
+execution on this machine. These results apply to the symmetric
+fixed-heading rover orbit; they do not establish stability or RTF for
+the other refined rover trajectories or the X500.
+
+\subsection{X500: tether resolution in flight (universal terminal joint)}
+\label{sec:x500-link-sweep}
+This subsection reports the first X500 campaign, in which the joint
+between the last segment and the anchor tip was universal with
+$\pm40^\circ$ limits. Section~\ref{sec:x500-ball} replaces that joint
+and reports the current default.
+The X500/PX4 SITL experiment used the same 2.40 m cable and 96 g
+distributed mass for 30, 60, and 90 links. The three cases used neutral
+initial link frames, the existing anchor with post collision enabled,
+a 4 ms physics step, and the same position controller. The reference
+was a fixed-heading circle of radius 1.05 m about the measured anchor
+position: counterclockwise at 0.95 m, followed by a descent and a
+clockwise lap referenced to 0.73 m. Heights are relative to the Gazebo
+world frame. A lap was closed using the measured angular travel, not
+only the reference trajectory. The comparison was run headless with
+the normal PX4 world pacing target of 1.0.
+
+The two virtual angle sensors report the local direction into the
+cable at the drone and at the anchor. The force sensors measure joint
+reactions. The signed axial component was obtained using the physical
+rod axis, accounting for the neutral-frame transformation. These
+loads are not the full wrench magnitude. Because the cable moves and
+may contact the post or ground, the flight experiment does not treat
+a static catenary as the angular or tension ground truth.
+
+RTF was calculated separately for each orbital phase from world
+statistics using the same elapsed-time ratio as in the rover experiment.
+Unlike the uncapped rover runs, the X500 world retained its pacing
+target. These two benchmarks therefore should not be compared as
+measurements of physics-engine throughput alone. In the first 60-link
+run, DART aborted during the upper lap, not at startup. The log showed
+the \texttt{isSymmetric} assertion in the boxed LCP constraint solver.
+This is distinct from the joint-transform assertion observed during
+rover startup. The data do not identify which constraint caused the
+loss of symmetry.
+
+The first 90-link run completed the upper lap, but the companion script
+interrupted the lower lap after its wall-clock heartbeat deadline. The
+PX4 ULog still showed armed Offboard and no failsafe at its final sample;
+there was no recorded DART assertion. The follow-up allowed up to 10 s
+of wall time for the heartbeat instead of 2.5 s, to accommodate slow
+simulation. The physics and flight controller were unchanged.
+
+With that change, the 60- and 90-link follow-up runs completed both
+laps, landed, and disarmed without failsafe. The 30-link case completed
+the mission in the first campaign. Table~\ref{tab:x500-link-sweep}
+reports one completed run per link count; the RTF values are therefore
+indicative, not a repeatability estimate.
+
+\begin{table}[htbp]
+\centering
+\caption{X500 orbits with 30, 60, and 90 links (completed runs only).
+Radial and altitude errors are RMS values relative to the commanded
+circle and lap altitude. Forces are mean signed axial components at
+each attachment.}
+\label{tab:x500-link-sweep}
+\begin{tabular}{rlrrrrrr}
+\toprule
+Links & Lap & Travel (deg) & RTF & Radial (cm) & Alt. (cm)
+& Drone (N) & Anchor (N) \\
+\midrule
+30 & CCW high & 360.1 & 1.00 & 6.1 & 10.4 & 0.66 & 0.078 \\
+   & CW low   & 360.5 & 1.00 & 7.2 & 12.6 & 0.55 & 0.044 \\
+60 & CCW high & 360.0 & 0.95 & 5.2 &  7.5 & 0.60 & 0.051 \\
+   & CW low   & 360.3 & 0.66 & 5.3 & 11.1 & 0.49 & 0.023 \\
+90 & CCW high & 360.2 & 0.67 & 6.7 & 10.2 & 0.60 & 0.053 \\
+   & CW low   & 360.1 & 0.37 & 7.3 & 10.2 & 0.49 & 0.046 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The RTF fell with link count, especially on the lower lap, where more
+of the cable is slack near the post and ground. Tracking errors and
+mean drone-side axial force did not change systematically with
+resolution in these single runs.
+
+The anchor elevation is positive downward. It is measured from the
+\texttt{tether\_tip} origin to the origin of the last segment, in a
+world-aligned frame fixed to the post. With 60 and 90 links, it remained
+between $3^\circ$ and $9^\circ$ below the horizontal throughout the
+flight (Fig.~\ref{fig:x500-link-angles}). This value is set by joint
+limits, not by the free cable shape. The last segment starts
+$61^\circ$ above the horizontal in the initial geometry. The post joint
+($\pm30^\circ$) and the tip joint ($\pm40^\circ$) allow at most
+$70^\circ$ of downward pitch, leaving $9^\circ$ below the horizontal.
+The last-segment axis in the tip frame stayed at
+$21^\circ \pm 0.3^\circ$, i.e.\ $61^\circ - 40^\circ$, so the tip joint
+rested on its pitch limit for the whole flight. The reported
+anchor elevation therefore cannot follow the steeper descent that the
+slack cable would take to the ground; it should be read as a bound, not
+as a validated cable angle.
+
+With 30 links, the elevation reached $-22^\circ$, so the last segment
+pointed upward. The transition began about 27\,s into the upper lap,
+when the drone was about $80^\circ$ around the orbit from its start.
+At that moment, the tip-joint yaw reached its $40^\circ$ limit. While
+the yaw remained saturated (24\% of the capture), the tip-joint pitch
+left its lower limit (relative elevation up to $40.5^\circ$), and the
+last segment rose. The state persisted until the lower, clockwise
+lap unloaded the yaw: the elevation then returned to approximately
+$-7^\circ$, and to $+7^\circ$ after landing. Neither refined chain
+reached the yaw limit (maximum $37.3^\circ$ and $29.3^\circ$ for 60 and
+90 links). Each interior joint is limited to $\pm30^\circ$, so the
+30-link chain can bend only $30^\circ$ per 80\,mm of cable, compared
+with $30^\circ$ per 40\,mm and per 27\,mm in the refined chains. As the
+drone circles the anchor, the coarse chain cannot absorb the
+azimuthal bending inside the cable. The lateral load reaches the
+terminal joint, and the saturated universal joint converts it into
+pitch. The $-20^\circ$ excursion is therefore a joint-limit effect of
+the coarse discretization, not a physical change in the cable
+direction. Cable--ground contact and friction probably contribute to
+the hysteresis, but the segment poses were not recorded, so this
+remains unconfirmed.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{x500_link_paths.pdf}
+\caption{X500 flight paths relative to the measured anchor and world
+altitude per lap. Dashed lines denote the commanded orbit or
+altitude. Partial paths are kept rather than extrapolated.}
+\label{fig:x500-link-paths}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{x500_link_metrics.pdf}
+\caption{Measured RTF, radial tracking error, and mean axial force at
+each attachment. Hatched bars denote incomplete laps; their values
+cover the recorded interval only. The dashed line in the RTF panel
+marks real time.}
+\label{fig:x500-link-metrics}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{x500_link_angles.pdf}
+\caption{Local sensor angles at the drone and anchor across link
+counts. Solid curves are the upper, counterclockwise laps; dashed curves
+are the lower, clockwise laps. Azimuth is wrapped and the curves are
+broken at the wrapping discontinuity.}
+\label{fig:x500-link-angles}
+\end{figure}
+
+\subsection{X500: unlimited terminal joint}
+\label{sec:x500-ball}
+In the rover world, the generator already replaces the terminal
+joint with a ball joint so that the rover can keep its heading
+during the orbit. In both experiments the vehicle circles the anchor at
+a fixed heading, so the cable direction turns through $360^\circ$ in
+azimuth at each end. The drone end of the X500 cable was already a
+ball joint. At the anchor end, the universal tip joint ($\pm40^\circ$)
+and the post joint ($\pm30^\circ$) allow at most about $\pm70^\circ$ of
+yaw, and the universal interior joints cannot twist. In orbits at
+1.47--1.55\,m, both tip-joint axes reached their limits about
+$90^\circ$--$105^\circ$ into the lap. The anchor azimuth then stayed
+constant (to within $0.01^\circ$) for up to 4.3\,s, and DART aborted on
+the \texttt{isSymmetric} assertion of the boxed LCP solver. Widening
+the limits to $\pm60^\circ$ removed the plateau but still aborted when
+both axes reached the new limits. The data do not assign each row of
+the solver matrix to a constraint.
+
+The tip joint was then replaced by a ball joint without axes or
+limits, keeping its position, masses, collision, force--torque sensor,
+and the post joint. Three repetitions of the 30-link orbit (radius
+1.49\,m, world height 1.55\,m) each completed $360^\circ$ and landed
+without failsafe or DART abort, at an RTF of 1.00. Radial RMS error was
+2.3--2.6\,cm, and the anchor pivot moved by less than 2\,\(\mu\)m.
+Mean axial force was 0.90--0.91\,N at the drone and 0.28\,N at the anchor,
+matching the universal-joint controls over the interval those controls
+completed. All recorded post contacts were post--ground; none involved
+the cable. The interior joint next to the tip still reached its
+$\pm30^\circ$ limit without an abort, so a single stop was not
+sufficient to trigger the failure. On this evidence, the ball tip joint
+is now the default for the X500 scenario; the rover, static-catenary,
+and hanging-tension models are unchanged.
+
+Table~\ref{tab:x500-ball-sweep} repeats the campaign of
+Section~\ref{sec:x500-link-sweep} with the ball tip joint. All three
+resolutions completed both laps, landed, and disarmed on the first
+attempt, whereas with the universal joint the 60-link run aborted and
+the 90-link run needed a second attempt. There is one run per link
+count. The larger 60-link radial error has not been investigated and
+may reflect run-to-run variation.
+
+\begin{table}[htbp]
+\centering
+\caption{X500 orbits with the ball tip joint (one run per link count).
+Columns as in Table~\ref{tab:x500-link-sweep}; the last column is the
+mean anchor elevation, positive downward.}
+\label{tab:x500-ball-sweep}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{rlrrrrrrr}
+\toprule
+Links & Lap & Travel (deg) & RTF & Radial (cm) & Alt. (cm)
+& Drone (N) & Anchor (N) & Anch.\ el. (deg) \\
+\midrule
+30 & CCW high & 360.4 & 1.00 &  9.6 & 12.8 & 0.59 & 0.133 & 53.9 \\
+   & CW low   & 360.1 & 1.00 &  5.8 & 10.6 & 0.51 & 0.093 & 30.4 \\
+60 & CCW high & 360.7 & 0.95 & 14.4 & 12.9 & 0.64 & 0.088 & 66.6 \\
+   & CW low   & 360.3 & 0.94 & 14.1 & 22.2 & 0.58 & 0.087 & 57.3 \\
+90 & CCW high & 360.1 & 0.74 &  5.4 & 10.3 & 0.62 & 0.147 & 56.9 \\
+   & CW low   & 360.0 & 0.36 &  3.9 &  7.1 & 0.52 & 0.083 & 72.1 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The anchor elevation is no longer held near $9^\circ$ by the joint
+limits (Fig.~\ref{fig:x500-ball-angles}). In these low orbits, however,
+the anchor reading is not a measurement of the direction to the drone.
+The lower bound on cable-to-floor distance was between $-12$ and
+$-15$\,mm in every sample of every lap. That bound subtracts a 13.5\,mm
+margin, so cable vertices were essentially at $z = 0$: part of the
+slack cable rested on the floor near the anchor. With 60 and 90 links
+the anchor azimuth changed little during each lap, consistent with the
+sensor following the grounded segment. The 30-link anchor angles still
+show abrupt changes, which these data do not explain.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{x500_ball_link_angles.pdf}
+\caption{Local sensor angles with the ball tip joint. Conventions as
+in Fig.~\ref{fig:x500-link-angles}.}
+\label{fig:x500-ball-angles}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{x500_ball_link_metrics.pdf}
+\caption{RTF, radial tracking error, and mean axial force with the ball
+tip joint. Conventions as in Fig.~\ref{fig:x500-link-metrics}.}
+\label{fig:x500-ball-metrics}
+\end{figure}
+
+\paragraph{Localization orbit.}
+The localization orbit keeps the cable clear of the floor (radius
+1.49\,m, world height 1.55\,m, 0.18\,m/s, fixed heading). One manual run
+with the ball tip joint completed $360.1^\circ$ in 53.6\,s and landed.
+Over the 2,675 samples, minimum slack was 17.7\,cm, and the lower
+bound on floor clearance remained positive (minimum 7.9\,cm). Radial and
+altitude RMS errors were 2.9 and 2.2\,cm.
+Table~\ref{tab:x500-localization} compares it with the only completed
+universal-joint run, which was flown at 1.47\,m because every
+universal-joint attempt at 1.55\,m aborted. The two runs therefore
+differ in height as well as in the joint.
+
+\begin{table}[htbp]
+\centering
+\caption{Localization orbit: drone position estimated from both sensor
+angles and the cable length, and sensor angles compared with the ideal
+catenary between the true endpoints (RMS values, one run each).}
+\label{tab:x500-localization}
+\begin{tabular}{lrr}
+\toprule
+& Universal, 1.47\,m & Ball, 1.55\,m \\
+\midrule
+Catenary estimate, 3D error & 1.171\,m & 0.034\,m \\
+Straight-line estimate, 3D error & 1.097\,m & 1.034\,m \\
+Anchor azimuth / elevation error & $47.1^\circ$ / $52.0^\circ$ & $0.74^\circ$ / $2.35^\circ$ \\
+Drone azimuth / elevation error & $6.19^\circ$ / $2.30^\circ$ & $1.13^\circ$ / $0.38^\circ$ \\
+Samples rejected by the catenary estimator & 11 & 0 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{x500_ball_localization_3d.png}
+\caption{Localization orbit with the ball tip joint, relative to the
+anchor attachment. Black: Gazebo position of the drone attachment.
+Blue: catenary estimate from the two measured sensor directions and the
+cable length (recomputed in MATLAB, matching the Python estimate to within
+$10^{-15}$\,m). Orange dashed: straight-line estimate, which assumes a taut
+cable. At eight instants, blue dotted lines show the cable implied by the
+sensors and grey lines show the ideal catenary through the true
+endpoints. Right: 3D error and the components of the catenary error.}
+\label{fig:x500-ball-localization-3d}
+\end{figure}
+
+With the ball joint, the anchor angle agreed with the ideal catenary
+to within a few degrees (Fig.~\ref{fig:x500-ball-localization-3d}). The catenary estimate located the drone with a
+3D RMS error of 3.4\,cm (maximum 7.7\,cm), compared with more than 1\,m
+in the universal-joint run. The straight-line estimate remained near
+1\,m because it assumes a taut cable, which this slack configuration
+violates. In the universal-joint run, the anchor angle was set by the
+terminal joint limits rather than by the cable. These results come from
+single runs and need repetition before they support a general claim.
+In the physical rig, the anchor elevation shows a similar effect, of
+larger magnitude, so the real mount limits should be measured and
+modelled rather than taken from the present values.
+
 \begin{figure}[p]
 \centering
 \includegraphics[width=\linewidth]{symmetric_angles.pdf}
@@ -182,4 +526,35 @@ For the symmetric run, use \texttt{symmetric} in both commands and the
 \path{build/rover-tether-symmetric} output directory. The MATLAB scripts
 \path{plot_rover_orbit_tracking.m} and
 \path{plot_rover_tether_validation.m} regenerate the figures.
+
+To reproduce the link-count sweep from the same sourced workspace, run
+the two commands below in order. The original-frame run returns a
+nonzero exit status if a case aborts, but keeps the evidence.
+\begin{verbatim}
+ulimit -c 0
+bench=src/drone_sim/scripts/rover_link_benchmark.py
+run="results/rover_sweep_$(date +%Y%m%d_%H%M%S)"
+python3 "$bench" "${run}_original" --links 30 60 90 \
+  --cases fixed_symmetric
+python3 "$bench" "${run}_neutral" --links 30 60 90 \
+  --neutral-frames --cases fixed_symmetric
+\end{verbatim}
+Each case preserves the motion and sensor CSVs when available, Gazebo
+world statistics (\path{stats.jsonl}), and the server log
+(\path{gazebo.log}). The campaign summaries are recorded in
+\path{summary.json}. For details, see \path{docs/ROVER_LINK_BENCHMARK.md}.
+
+After building PX4 SITL, repeat the X500 comparison in the sourced
+workspace (with no other SITL instance running):
+\begin{verbatim}
+python3 src/drone_sim/scripts/x500_link_benchmark.py \
+  results/x500_orbit_comparison --links 30 60 90
+\end{verbatim}
+This uses the ball tip joint. Add \texttt{--tip-joint-type universal}
+to reproduce Section~\ref{sec:x500-link-sweep}. The localization orbit
+is run with \texttt{--orbit-localization --altitude 1.55}; see
+\path{docs/TETHER_LOCALIZATION_HOVER.md} and
+\path{docs/X500_ANCHOR_DART_HANDOFF.md}.
+The driver starts and stops each simulator instance, commands the
+same mission, and retains separate Gazebo/PX4 logs and sensor captures.
 \end{document}

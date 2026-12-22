@@ -1,0 +1,100 @@
+<?xml version="1.0"?>
+<sdf version="1.9">
+  <world name="static_catenary">
+    <gravity>0 0 -9.8</gravity>
+    <physics name="baseline" type="ignored">
+      <max_step_size>0.004</max_step_size>
+      <real_time_factor>1.0</real_time_factor>
+      <real_time_update_rate>250</real_time_update_rate>
+    </physics>
+
+    <plugin filename="gz-sim-physics-system" name="gz::sim::systems::Physics"/>
+    <plugin filename="gz-sim-user-commands-system" name="gz::sim::systems::UserCommands"/>
+    <plugin filename="gz-sim-scene-broadcaster-system" name="gz::sim::systems::SceneBroadcaster"/>
+
+    <light type="directional" name="sun">
+      <cast_shadows>true</cast_shadows>
+      <pose>0 0 10 0 0 0</pose>
+      <diffuse>0.8 0.8 0.8 1</diffuse>
+      <specular>0.2 0.2 0.2 1</specular>
+      <direction>-0.5 0.1 -0.9</direction>
+    </light>
+
+    <model name="ground_plane">
+      <static>true</static>
+      <link name="link">
+        <collision name="collision">
+          <geometry><plane><normal>0 0 1</normal><size>20 20</size></plane></geometry>
+        </collision>
+        <visual name="visual">
+          <geometry><plane><normal>0 0 1</normal><size>20 20</size></plane></geometry>
+          <material><ambient>0.75 0.75 0.75 1</ambient><diffuse>0.8 0.8 0.8 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- Same generated tether model used by x500_cabo. Its world orientation
+         remains identity: rotating the complete curved chain at construction
+         reintroduces a known DART transform-tolerance abort. -->
+    <include>
+      <uri>model://cabo</uri>
+      <name>tether_test</name>
+      <pose>0 0 0 0 0 0</pose>
+    </include>
+
+    <joint name="lower_anchor_fixed" type="fixed">
+      <parent>world</parent>
+      <child>tether_test::raiz_cabo</child>
+    </joint>
+
+    <frame name="tether_lower_sensor_frame" attached_to="world">
+      <pose>0 0 0 0 0 0</pose>
+    </frame>
+    <frame name="tether_upper_sensor_frame" attached_to="world">
+      <pose>0 1.5 2.0 0 0 0</pose>
+    </frame>
+
+    <model name="test_rig">
+      <static>true</static>
+      <link name="structure">
+        <visual name="base">
+          <pose>0.35 1.5 0.025 0 0 0</pose>
+          <geometry><box><size>0.5 0.5 0.05</size></box></geometry>
+          <material><ambient>0.15 0.18 0.25 1</ambient><diffuse>0.2 0.25 0.35 1</diffuse></material>
+        </visual>
+        <visual name="post">
+          <pose>0.35 1.5 1.0 0 0 0</pose>
+          <geometry><cylinder><radius>0.025</radius><length>2.0</length></cylinder></geometry>
+          <material><ambient>0.1 0.2 0.6 1</ambient><diffuse>0.1 0.3 0.8 1</diffuse></material>
+        </visual>
+        <visual name="arm">
+          <pose>0.175 1.5 2.0 0 1.5707963267948966 0</pose>
+          <geometry><cylinder><radius>0.018</radius><length>0.35</length></cylinder></geometry>
+          <material><ambient>0.1 0.2 0.6 1</ambient><diffuse>0.1 0.3 0.8 1</diffuse></material>
+        </visual>
+        <visual name="upper_marker">
+          <pose>0 1.5 2.0 0 0 0</pose>
+          <geometry><sphere><radius>0.035</radius></sphere></geometry>
+          <material><ambient>0.1 0.8 0.2 1</ambient><diffuse>0.1 0.9 0.2 1</diffuse></material>
+        </visual>
+        <visual name="lower_marker">
+          <pose>0 0 0.035 0 0 0</pose>
+          <geometry><sphere><radius>0.035</radius></sphere></geometry>
+          <material><ambient>0.8 0.1 0.1 1</ambient><diffuse>0.9 0.1 0.1 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+
+    <plugin filename="libStaticUpperConstraint.so"
+            name="static_catenary::StaticUpperConstraint">
+      <link>ponta_cabo</link>
+      <initial_target>2.3 0 0.2</initial_target>
+      <target>0 1.5 2.0</target>
+      <ramp_duration>30.0</ramp_duration>
+      <stiffness>500.0</stiffness>
+      <damping>7.0</damping>
+      <max_force>6.0</max_force>
+    </plugin>
+  </world>
+</sdf>
+

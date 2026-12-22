@@ -52,3 +52,26 @@ def test_world_has_one_joint_tree_and_aligned_sensor_mounts(tmp_path, case, mast
         assert xyz == pytest.approx([x, 0.0, z])
     assert model.find("joint[@name='joint_1']").get("type") == "ball"
     assert model.find("joint[@name='tip_joint']").get("type") == "ball"
+
+
+@pytest.mark.parametrize("count", [30, 60, 90])
+def test_refined_asymmetric_world_keeps_length_mass_and_collision(tmp_path, count):
+    source = Path(__file__).resolve().parents[1]
+    package = tmp_path / "share"
+    package.mkdir()
+    for name in ("models", "worlds"):
+        (package / name).symlink_to(source / name, target_is_directory=True)
+    (package / "parameters").symlink_to(source / "tether_package/parameters",
+                                       target_is_directory=True)
+    path = build_world(package, tmp_path, 2.30, "asymmetric", floor_contacts=True,
+                       link_count=count, uncapped=True, neutral_frames=True)
+    world = ET.parse(path).find("world")
+    rods = [node for node in world.findall("model[@name='orbit_rover']/link")
+            if node.get("name").startswith("segment_")]
+    assert len(rods) == count
+    assert sum(float(node.findtext("inertial/mass")) for node in rods) == pytest.approx(0.1024)
+    assert all(node.find("collision") is not None for node in rods)
+    assert set(json.loads((tmp_path / "segment_axes.json").read_text())) == {
+        node.get("name") for node in rods
+    }
+    assert world.findtext("physics/real_time_factor") == "0"

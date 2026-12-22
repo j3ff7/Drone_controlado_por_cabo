@@ -7,6 +7,7 @@ import subprocess
 import sys
 import xml.etree.ElementTree as ET
 
+from drone_sim.tether_sdf_frames import neutral_segment_frames
 
 ANCHOR_HEIGHT_M = 0.50
 ROVER_DECK_HEIGHT_M = 0.20
@@ -35,19 +36,24 @@ def add_mast_visual(chassis, mast_length):
 
 
 def build_world(package, directory, radius, tether_case="symmetric", *,
-                floor_contacts=False, camera="overview"):
+                floor_contacts=False, camera="overview", link_count=None,
+                uncapped=False, neutral_frames=False):
     """Prepare a standalone SDF without changing the original rover or tether."""
     if not 2.20 <= radius <= 2.35:
         raise ValueError("The tethered orbit radius must be between 2.20 and 2.35 m.")
 
-    mast_length, link_count = TETHER_CASES[tether_case]
+    mast_length, default_count = TETHER_CASES[tether_case]
+    link_count = default_count if link_count is None else link_count
+    if not 3 <= link_count <= 96:
+        raise ValueError("Use 3 to 96 links to stay within the generator's mass and length limits.")
+    total_length = default_count * LINK_LENGTH_M
     rover_height = ROVER_DECK_HEIGHT_M + mast_length
     tip_rise = rover_height - ANCHOR_HEIGHT_M
-    if math.hypot(radius, tip_rise) >= link_count * LINK_LENGTH_M:
+    if math.hypot(radius, tip_rise) >= total_length:
         raise ValueError("Requested orbit leaves no geometric slack.")
     params = json.loads((package / "parameters/tether_parameters_catenary.json").read_text())
     params.update(
-        num_links=link_count, length=LINK_LENGTH_M,
+        num_links=link_count, length=total_length / link_count,
         anchor_x=0.0, anchor_y=0.0, anchor_z=0.0,
         attachment_x=radius, attachment_y=0.0, attachment_z=tip_rise,
         fix_tip=True, kinematic_tip=False, arch_upward=False,
@@ -62,6 +68,8 @@ def build_world(package, directory, radius, tether_case="symmetric", *,
 
     world_file = ET.parse(package / "worlds/rover_orbit.sdf")
     world = world_file.find("world")
+    if uncapped:
+        world.find("physics/real_time_factor").text = "0"
     world.remove(world.find("include"))
     world.find("gui/plugin[@filename='MinimalScene']/camera_pose").text = (
         "1.8 -2.2 1.55 0 0.40 1.86" if camera == "side" else "-4 -5 5.8 0 0.73 0.90"
@@ -77,6 +85,9 @@ def build_world(package, directory, radius, tether_case="symmetric", *,
     add_mast_visual(chassis, mast_length)
 
     cable = ET.parse(directory / "tether/model.sdf").find("model")
+    if neutral_frames:
+        axes = neutral_segment_frames(cable)
+        (directory / "segment_axes.json").write_text(json.dumps(axes))
     for link in cable.findall("link"):
         position = link.find("pose")
         x, y, z, roll, pitch, yaw = map(float, position.text.split())

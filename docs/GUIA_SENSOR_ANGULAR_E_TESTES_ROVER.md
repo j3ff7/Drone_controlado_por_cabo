@@ -5,6 +5,8 @@ Os testes com rover e poste-âncora **não exigem PX4 nem QGroundControl**.
 Os vídeos e CSVs da máquina original não são distribuídos pelo Git: os
 comandos abaixo geram novos dados.
 
+Para o ensaio equivalente em voo, veja o [teste com o X500](TESTE_ANGULOS_X500.md).
+
 ## 1. Preparar a máquina
 
 Use o branch `dev-rogerio` com o commit `51f0318` ou versão posterior

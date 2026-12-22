@@ -27,6 +27,10 @@ def start(context):
     gui = LaunchConfiguration("gui").perform(context).lower() == "true"
     tether = LaunchConfiguration("tether").perform(context).lower() == "true"
     tether_case = LaunchConfiguration("tether_case").perform(context)
+    link_arg = LaunchConfiguration("tether_links").perform(context)
+    neutral_frames = LaunchConfiguration("neutral_frames").perform(context).lower() == "true"
+    artifacts = LaunchConfiguration("world_artifacts").perform(context)
+    uncapped = LaunchConfiguration("uncapped").perform(context).lower() == "true"
     drive = LaunchConfiguration("drive").perform(context).lower() == "true"
     speed_arg = LaunchConfiguration("speed_mps").perform(context)
     motion_mode = LaunchConfiguration("motion_mode").perform(context)
@@ -48,13 +52,21 @@ def start(context):
     world_file = package / "worlds/rover_orbit.sdf"
     runtime = None
     if tether:
-        runtime = TemporaryDirectory(prefix="rover-tether-")
+        if artifacts:
+            directory = Path(artifacts).resolve()
+            directory.mkdir(parents=True, exist_ok=True)
+        else:
+            runtime = TemporaryDirectory(prefix="rover-tether-")
+            directory = Path(runtime.name)
         world_file = build_world(
-            package, Path(runtime.name), radius,
+            package, directory, radius,
             tether_case, floor_contacts=motion_mode in ("floor_contact", "ellipse"),
             camera=LaunchConfiguration("camera").perform(context),
+            link_count=int(link_arg) if link_arg else None,
+            uncapped=uncapped,
+            neutral_frames=neutral_frames,
         )
-        sensor_config = write_sensor_config(package, Path(runtime.name), tether_case)
+        sensor_config = write_sensor_config(package, directory, tether_case)
     gazebo = ExecuteProcess(
         cmd=["gz", "sim", "--force-version", "7", "-s", "-r", str(world_file)],
         additional_env={"GZ_SIM_RESOURCE_PATH": models},
@@ -143,6 +155,13 @@ def generate_launch_description():
         DeclareLaunchArgument("csv_path", default_value=""),
         DeclareLaunchArgument("tether", default_value="false"),
         DeclareLaunchArgument("tether_case", default_value="symmetric", choices=list(TETHER_CASES)),
+        DeclareLaunchArgument("tether_links", default_value="",
+                              description="Override link count, keeping total length and mass."),
+        DeclareLaunchArgument("uncapped", default_value="false",
+                              description="Run the tethered scenario without real-time pacing."),
+        DeclareLaunchArgument("neutral_frames", default_value="false"),
+        DeclareLaunchArgument("world_artifacts", default_value="",
+                              description="Keep generated world and calibration in this directory."),
         DeclareLaunchArgument("drive", default_value="true"),
         OpaqueFunction(function=start),
     ])

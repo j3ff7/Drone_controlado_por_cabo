@@ -1,5 +1,6 @@
 
 import copy
+import json
 import os
 from pathlib import Path
 from shlex import quote
@@ -21,6 +22,7 @@ from launch.events import Shutdown
 from launch.event_handlers import OnProcessExit
 from launch.substitutions import LaunchConfiguration
 from launch_ros.actions import Node
+from drone_sim.tether_sdf_frames import neutral_segment_frames
 
 
 # ============================================================
@@ -432,6 +434,12 @@ def prepare_and_launch(context, *args, **kwargs):
         .lower() == "true"
     )
     gui = LaunchConfiguration("gui").perform(context).lower() == "true"
+    post_collision = LaunchConfiguration("post_collision").perform(context).lower()
+    post_contact_sensor = LaunchConfiguration("post_contact_sensor").perform(context).lower() == "true"
+    if post_collision not in ("true", "false"):
+        return abort_launch(actions, "post_collision must be true or false.")
+    if post_contact_sensor and post_collision == "false":
+        return abort_launch(actions, "post_contact_sensor requires post_collision:=true.")
     airframes = PX4_ROOTFS / "etc/init.d-posix/airframes"
     airframe = next(
         (name for name in CUSTOM_AIRFRAMES if (airframes / name).is_file()),
@@ -452,16 +460,49 @@ def prepare_and_launch(context, *args, **kwargs):
             return abort_launch(actions, f"File or executable not found: {path}")
 
     try:
+        link_arg = LaunchConfiguration("tether_links").perform(context)
+        tip_limit_arg = LaunchConfiguration("tip_joint_limit_deg").perform(context)
+        tip_type_arg = LaunchConfiguration("tip_joint_type").perform(context)
+        neutral = LaunchConfiguration("neutral_frames").perform(context).lower() == "true"
+        if not regenerate_tether and (link_arg or neutral or tip_limit_arg or tip_type_arg):
+            raise ValueError("Tether overrides require regenerate_tether:=true.")
         build_dir = PROJECT_ROOT / "build"
         build_dir.mkdir(exist_ok=True)
         runtime_dir = Path(tempfile.mkdtemp(prefix="px4-post-", dir=build_dir))
+        # Manual recorders and flight scripts compare their own domain against this file.
+        ros_domain = os.environ.get("ROS_DOMAIN_ID", "0") or "0"
+        (runtime_dir / "ros_domain_id").write_text(ros_domain + "\n")
         if regenerate_tether:
+            parameters = Path(CATENARY_TETHER_PARAMETERS)
+            # Post scenario default since 2026-12-21: an unlimited ball terminal joint.
+            # The +/-40 deg universal stops triggered DART isSymmetric aborts in orbit
+            # (docs/X500_ANCHOR_DART_HANDOFF.md). A limit override implies universal.
+            tip_type = tip_type_arg or ("universal" if tip_limit_arg else "ball")
+            if tip_type not in ("universal", "ball"):
+                raise ValueError("tip_joint_type must be universal or ball.")
+            if tip_limit_arg and tip_type == "ball":
+                raise ValueError("tip_joint_limit_deg requires tip_joint_type:=universal.")
+            settings = json.loads(parameters.read_text())
+            if link_arg:
+                count = int(link_arg)
+                if not 3 <= count <= 96:
+                    raise ValueError("Use 3 to 96 links to preserve cable length and mass.")
+                length = settings["num_links"] * settings["length"]
+                settings.update(num_links=count, length=length / count)
+            if tip_limit_arg:
+                limit = float(tip_limit_arg)
+                if not 0 < limit <= 85:
+                    raise ValueError("tip_joint_limit_deg must be in (0, 85].")
+                settings["tip_joint_limit_deg"] = limit
+            settings["tip_joint_type"] = tip_type
+            parameters = runtime_dir / "tether_parameters.json"
+            parameters.write_text(json.dumps(settings, indent=2) + "\n")
             subprocess.run(
                 [
                     "python3",
                     BUILD_TETHER_SCRIPT,
                     "--parameters",
-                    CATENARY_TETHER_PARAMETERS,
+                    str(parameters),
                     "--output-dir",
                     str(runtime_dir / "tether"),
                 ],
@@ -470,8 +511,34 @@ def prepare_and_launch(context, *args, **kwargs):
                 timeout=120,
                 check=True,
             )
+            if neutral:
+                sdf = runtime_dir / "tether/model.sdf"
+                tree = ET.parse(sdf)
+                axes = neutral_segment_frames(tree.find("model"))
+                (runtime_dir / "segment_axes.json").write_text(json.dumps(axes))
+                tree.write(sdf, encoding="utf-8", xml_declaration=True)
         else:
             shutil.copytree(Path(MODELS_SIM_DIR) / "tether", runtime_dir / "tether")
+        if post_collision == "false" or post_contact_sensor:
+            post_dir = runtime_dir / "catenary_post"
+            shutil.copytree(Path(MODELS_SIM_DIR) / "catenary_post", post_dir)
+            post_sdf = post_dir / "model.sdf"
+            post_tree = ET.parse(post_sdf)
+            post_link = post_tree.find("./model/link[@name='base_link']")
+            collision = None if post_link is None else post_link.find(
+                "./collision[@name='post_collision']"
+            )
+            if collision is None:
+                raise ValueError("Could not find the catenary post collision geometry.")
+            if post_contact_sensor:
+                sensor = ET.SubElement(post_link, "sensor", name="post_contacts", type="contact")
+                ET.SubElement(sensor, "always_on").text = "true"
+                contact = ET.SubElement(sensor, "contact")
+                ET.SubElement(contact, "collision").text = collision.attrib["name"]
+            else:
+                post_link.remove(collision)
+            ET.indent(post_tree, space="  ")
+            post_tree.write(post_sdf, encoding="utf-8", xml_declaration=True)
         assemble_px4_world(runtime_dir / "default.sdf")
         if prepare_only:
             return [LogInfo(msg=f"[start_px4] Scenario prepared in {runtime_dir}")]
@@ -493,7 +560,9 @@ def prepare_and_launch(context, *args, **kwargs):
             arguments=arguments, output="screen",
         ))
     return [
-        LogInfo(msg=f"[start_px4] Scenario: {runtime_dir} | ROS 2: {ROS_DISTRO}"),
+        LogInfo(msg=f"[start_px4] Scenario: {runtime_dir} | ROS 2: {ROS_DISTRO} "
+                    f"| post_collision:={post_collision} "
+                    f"| ROS_DOMAIN_ID={os.environ.get('ROS_DOMAIN_ID', '0') or '0'}"),
         RegisterEventHandler(OnProcessExit(
             target_action=process, on_exit=[EmitEvent(event=Shutdown())],
         )),
@@ -523,6 +592,21 @@ def generate_launch_description():
         ),
 
         DeclareLaunchArgument("gui", default_value="true"),
+        DeclareLaunchArgument("tether_links", default_value=""),
+        DeclareLaunchArgument("tip_joint_limit_deg", default_value="",
+                              description="Override the symmetric limits of the terminal joint."),
+        DeclareLaunchArgument("tip_joint_type", default_value="",
+                              description="Terminal joint type: ball (default) or universal; "
+                                          "a tip_joint_limit_deg override implies universal."),
+        DeclareLaunchArgument("neutral_frames", default_value="false"),
+        DeclareLaunchArgument(
+            "post_collision", default_value="true",
+            description="Enable collision on the post only, without changing its joint.",
+        ),
+        DeclareLaunchArgument(
+            "post_contact_sensor", default_value="false",
+            description="Publish native Gazebo contacts from the existing post collider.",
+        ),
         DeclareLaunchArgument(
             "angle_sensors", default_value="true",
             description="Publish both virtual tether angle sensors.",
