@@ -215,28 +215,27 @@ def plot_shape_errors(rows, poses, output_dir):
 def plot_angles(rows, poses, output_dir):
     labels = mission_pose_labels(rows)
     alpha = numbers(rows, "alpha_root_measured_circular_mean_deg")
+    alpha_theory = numbers(rows, "alpha_root_theory_deg")
     beta = numbers(rows, "beta_root_measured_mean_deg")
-    slope = numbers(rows, "theoretical_endpoint_slope_deg")
-    if all(math.isnan(value) for value in slope):
-        slope = numbers(rows, "target_slope_deg")
+    beta_theory = numbers(rows, "beta_root_theory_deg")
+    if all(math.isnan(value) for value in beta_theory):
+        beta_theory = [-value for value in numbers(rows, "theoretical_endpoint_slope_deg")]
+    if all(math.isnan(value) for value in beta_theory):
+        beta_theory = [-value for value in numbers(rows, "target_slope_deg")]
     if all(math.isnan(value) for value in alpha + beta):
         return None
 
     fig, (ax_alpha, ax_beta) = plt.subplots(2, 1, figsize=(9, 7), sharex=True)
     ax_alpha.plot(poses, alpha, "o-", label="α medido")
-    ax_alpha.axhline(0, color="black", linestyle="--", label="α teórico = 0°")
+    if not all(math.isnan(value) for value in alpha_theory):
+        ax_alpha.plot(poses, alpha_theory, "s--", label="α teórico")
     ax_alpha.set_xticks(poses, labels)
     ax_alpha.legend()
     style_axes(ax_alpha, "Ângulo lateral na raiz", "Ângulo α (graus)")
 
     ax_beta.plot(poses, beta, "o-", label="β medido")
-    if not all(math.isnan(value) for value in slope):
-        ax_beta.plot(
-            poses,
-            [-value for value in slope],
-            "s--",
-            label="β teórico",
-        )
+    if not all(math.isnan(value) for value in beta_theory):
+        ax_beta.plot(poses, beta_theory, "s--", label="β teórico")
     ax_beta.set_xticks(poses, labels)
     ax_beta.tick_params(axis="x", labelrotation=12, labelsize=8)
     ax_beta.legend()
@@ -298,6 +297,10 @@ def write_angles_tensions_table(rows, output_dir):
         "drone_tension_error_N", "drone_tension_error_pct",
         "tip_tension_measured_N", "tip_tension_theory_N",
         "tip_tension_error_N", "tip_tension_error_pct",
+        "drone_force_theory_x_world_N", "drone_force_theory_y_world_N",
+        "drone_force_theory_z_world_N", "drone_force_sensor_x_mean_N",
+        "drone_force_sensor_y_mean_N", "drone_force_sensor_z_mean_N",
+        "drone_force_sensor_frame_id",
     ]
 
     def value(row, key):
@@ -350,6 +353,13 @@ def write_angles_tensions_table(rows, output_dir):
                 "tip_tension_theory_N": tip_theory,
                 "tip_tension_error_N": tip_error,
                 "tip_tension_error_pct": tip_pct,
+                "drone_force_theory_x_world_N": value(row, "anchor_force_theory_x_world_N"),
+                "drone_force_theory_y_world_N": value(row, "anchor_force_theory_y_world_N"),
+                "drone_force_theory_z_world_N": value(row, "anchor_force_theory_z_world_N"),
+                "drone_force_sensor_x_mean_N": value(row, "anchor_sensor_force_x_mean_N"),
+                "drone_force_sensor_y_mean_N": value(row, "anchor_sensor_force_y_mean_N"),
+                "drone_force_sensor_z_mean_N": value(row, "anchor_sensor_force_z_mean_N"),
+                "drone_force_sensor_frame_id": row.get("anchor_sensor_force_frame_id", ""),
             })
             writer.writerow(output)
     return output_path
@@ -368,21 +378,28 @@ def plot_angles_tensions_table(rows, output_dir):
 
     angle_data = []
     tension_data = []
+    force_data = []
     for row in rows:
         pose = f"{int(float(row['pose'])):02d}"
         alpha = fmt(row, "alpha_root_measured_circular_mean_deg")
-        slope = fmt(row, "theoretical_endpoint_slope_deg")
-        if slope == "—":
-            slope = fmt(row, "target_slope_deg")
-        beta_theory = f"{-float(slope):.2f}" if slope != "—" else "—"
+        alpha_theory = fmt(row, "alpha_root_theory_deg")
+        beta_theory = fmt(row, "beta_root_theory_deg")
+        if beta_theory == "—":
+            slope = fmt(row, "theoretical_endpoint_slope_deg")
+            if slope == "—":
+                slope = fmt(row, "target_slope_deg")
+            beta_theory = f"{-float(slope):.2f}" if slope != "—" else "—"
         beta_measured = fmt(row, "beta_root_measured_mean_deg")
-        alpha_error = f"{float(alpha):.2f}" if alpha != "—" else "—"
+        alpha_error = "—"
+        if alpha != "—" and alpha_theory != "—":
+            error = (float(alpha) - float(alpha_theory) + 180.0) % 360.0 - 180.0
+            alpha_error = f"{error:.2f}"
         beta_error = (
             f"{float(beta_measured) - float(beta_theory):.2f}"
             if beta_measured != "—" and beta_theory != "—" else "—"
         )
         angle_data.append([
-            pose, alpha, "0.00", alpha_error,
+            pose, alpha, alpha_theory, alpha_error,
             beta_measured, beta_theory, beta_error,
         ])
 
@@ -397,8 +414,17 @@ def plot_angles_tensions_table(rows, output_dir):
             fmt(row, "tip_force_bias_N"),
             fmt(row, "tip_force_error_pct"),
         ])
+        force_data.append([
+            pose,
+            fmt(row, "anchor_force_theory_x_world_N"),
+            fmt(row, "anchor_force_theory_y_world_N"),
+            fmt(row, "anchor_force_theory_z_world_N"),
+            fmt(row, "anchor_sensor_force_x_mean_N"),
+            fmt(row, "anchor_sensor_force_y_mean_N"),
+            fmt(row, "anchor_sensor_force_z_mean_N"),
+        ])
 
-    fig, axes = plt.subplots(2, 1, figsize=(16, 6.5))
+    fig, axes = plt.subplots(3, 1, figsize=(16, 8.5))
     fig.suptitle("Resumo dos ângulos e tensões por pose", fontsize=16, fontweight="bold")
     sections = (
         (axes[0], angle_data,
@@ -409,6 +435,10 @@ def plot_angles_tensions_table(rows, output_dir):
          ["Pose", "Drone med. (N)", "Drone teor. (N)", "Erro (N)", "Erro (%)",
           "Ponta med. (N)", "Ponta teor. (N)", "Erro (N)", "Erro (%)"],
          "Tensões"),
+        (axes[2], force_data,
+         ["Pose", "Fx teoria mundo", "Fy teoria mundo", "Fz teoria mundo",
+          "Fx sensor local", "Fy sensor local", "Fz sensor local"],
+         "Componentes no lado do drone (N)"),
     )
     for ax, data, columns, title in sections:
         ax.axis("off")
@@ -423,7 +453,13 @@ def plot_angles_tensions_table(rows, output_dir):
                 cell.set_text_props(color="white", weight="bold")
             elif row_index % 2 == 0:
                 cell.set_facecolor("#edf2f6")
-    fig.tight_layout(rect=(0, 0, 1, 0.94), h_pad=1.3)
+    fig.text(
+        0.5, 0.012,
+        "Componentes teóricas em XYZ global; componentes do sensor no referencial "
+        "local indicado no CSV. Compare componentes somente após transformar os referenciais.",
+        ha="center", fontsize=8,
+    )
+    fig.tight_layout(rect=(0, 0.04, 1, 0.94), h_pad=1.0)
     fig.savefig(output_path, dpi=200, bbox_inches="tight")
     plt.close(fig)
     return output_path
@@ -464,16 +500,24 @@ def plot_pose(row, output_path):
     if row.get("alpha_root_measured_circular_mean_deg"):
         angle_labels.append("α medido")
         angle_values.append(float(row["alpha_root_measured_circular_mean_deg"]))
+    if row.get("alpha_root_theory_deg"):
+        angle_labels.append("α teórico")
+        angle_values.append(float(row["alpha_root_theory_deg"]))
     if row.get("beta_root_measured_mean_deg"):
-        theoretical_slope = row.get("theoretical_endpoint_slope_deg")
-        if not theoretical_slope:
-            theoretical_slope = row.get("target_slope_deg")
-        angle_labels.extend(["β medido", "β teórico"])
-        angle_values.extend(
-            [float(row["beta_root_measured_mean_deg"]), -float(theoretical_slope)]
-        )
+        beta_theory = row.get("beta_root_theory_deg")
+        if not beta_theory:
+            theoretical_slope = row.get("theoretical_endpoint_slope_deg")
+            if not theoretical_slope:
+                theoretical_slope = row.get("target_slope_deg")
+            beta_theory = -float(theoretical_slope) if theoretical_slope else None
+        angle_labels.append("β medido")
+        angle_values.append(float(row["beta_root_measured_mean_deg"]))
+        if beta_theory is not None:
+            angle_labels.append("β teórico")
+            angle_values.append(float(beta_theory))
     if angle_values:
-        ax.bar(angle_labels, angle_values, color=["#3973ac", "#d47b30", "#999999"][:len(angle_values)])
+        angle_colors = ["#3973ac", "#d47b30", "#999999", "#4d9b73"]
+        ax.bar(angle_labels, angle_values, color=angle_colors[:len(angle_values)])
         ax.tick_params(axis="x", rotation=15)
     style_axes(ax, "Ângulos na raiz", "Ângulo (graus)", xlabel="Referência")
 
@@ -547,23 +591,41 @@ def plot_shape_comparison(row, mission_dir, output_path):
         )
     target_root = tuple(float(row[f"drone_target_{axis}_m"]) for axis in "xyz")
     cable_length = float(row["free_length_theory_m"])
-    theoretical_waypoint = solve_catenary_between_endpoints(
-        target_root, support, cable_length
-    )
-    theoretical_waypoint.update({
-        "support_connection_world": support,
-        "support_touchdown_world": support,
-        "cable_length_m": cable_length,
-        "free_length_m": cable_length,
-        "supported_length_m": 0.0,
-    })
-    theoretical = [
-        theoretical_cable_point_from_drone(
-            cable_length * index / 200.0,
-            theoretical_waypoint,
+    straight_distance = math.dist(target_root, support)
+    catenary_error = None
+    try:
+        theoretical_waypoint = solve_catenary_between_endpoints(
+            target_root, support, cable_length
         )
-        for index in range(201)
-    ]
+    except ValueError as error:
+        catenary_error = str(error)
+        theoretical_waypoint = None
+
+    if theoretical_waypoint is not None:
+        theoretical_waypoint.update({
+            "support_connection_world": support,
+            "support_touchdown_world": support,
+            "cable_length_m": cable_length,
+            "free_length_m": cable_length,
+            "supported_length_m": 0.0,
+        })
+        theoretical = [
+            theoretical_cable_point_from_drone(
+                cable_length * index / 200.0,
+                theoretical_waypoint,
+            )
+            for index in range(201)
+        ]
+        theory_label = "Catenária teórica"
+    else:
+        # Show the minimum straight span as a feasibility reference so an
+        # impossible target pose is visible without aborting the whole mission.
+        theoretical = [
+            tuple(target_root[axis] + (support[axis] - target_root[axis]) * i / 200.0
+                  for axis in range(3))
+            for i in range(201)
+        ]
+        theory_label = "Vão reto mínimo (sem catenária possível)"
     measured_arc = [0.0]
     for first, second in zip(measured, measured[1:]):
         measured_arc.append(
@@ -572,7 +634,7 @@ def plot_shape_comparison(row, mission_dir, output_path):
         )
     measured_length = measured_arc[-1]
     errors = []
-    if measured_length > 0.0:
+    if theoretical_waypoint is not None and measured_length > 0.0:
         for point, arc in zip(measured, measured_arc):
             reference = theoretical_cable_point_from_drone(
                 cable_length * arc / measured_length,
@@ -583,20 +645,29 @@ def plot_shape_comparison(row, mission_dir, output_path):
         100.0 * math.sqrt(sum(error * error for error in errors) / len(errors))
         if errors else math.nan
     )
+    if catenary_error:
+        print(
+            f"Aviso: pose {int(float(row['pose'])):02d} sem catenária teórica: "
+            f"vão reto={straight_distance:.4f} m, cabo livre={cable_length:.4f} m."
+        )
 
     fig = plt.figure(figsize=(8, 6.5))
     ax = fig.add_subplot(111, projection="3d")
     ax.plot(*zip(*theoretical), color="#e07a28", linewidth=2.5,
-            linestyle="--", label="Catenária teórica")
+            linestyle="--", label=theory_label)
     ax.plot(*zip(*measured), color="#286a9b", linewidth=2,
             marker="o", markersize=2.5, label="Cabo medido (média)")
     ax.scatter(*support, color="#333333", marker="s", s=45, label="Conexão no poste")
     ax.scatter(*measured[0], color="#286a9b", marker="o", s=40, label="Raiz medida / drone")
     ax.scatter(*theoretical[0], color="#e07a28", marker="^", s=45, label="Raiz teórica")
-    ax.set_title(
-        f"Pose {int(float(row['pose'])):02d}: catenária teórica × real\n"
-        f"RMS entre pontos: {shape_rms_cm:.2f} cm"
-    )
+    if catenary_error:
+        subtitle = (
+            f"Sem solução: vão reto {straight_distance:.3f} m > "
+            f"cabo livre {cable_length:.3f} m"
+        )
+    else:
+        subtitle = f"RMS entre pontos: {shape_rms_cm:.2f} cm"
+    ax.set_title(f"Pose {int(float(row['pose'])):02d}: catenária teórica × real\n{subtitle}")
     ax.set_xlabel("X (m)")
     ax.set_ylabel("Y (m)")
     ax.set_zlabel("Z (m)")
@@ -629,7 +700,10 @@ def generate_plots(mission_dir, output_dir=None):
             python_path += os.pathsep + environment["PYTHONPATH"]
         environment["PYTHONPATH"] = python_path
         command = [sys.executable, str(validator), str(mission_dir)]
-        if PARAMETERS_FILE.is_file():
+        mission_parameters = mission_dir / "parameters_used.json"
+        if mission_parameters.is_file():
+            command.extend(("--parameters", str(mission_parameters)))
+        elif PARAMETERS_FILE.is_file():
             command.extend(("--parameters", str(PARAMETERS_FILE)))
         print(f"Relatório ainda não existe; analisando os CSVs de {mission_dir.name}...")
         subprocess.run(command, check=True, cwd=PROJECT_ROOT, env=environment)

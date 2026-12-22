@@ -16,7 +16,7 @@
       <pose>1.7 0 0 0 0 0</pose>
     </include>
 
-    <!-- Ponta do cabo no topo do poste, no ponto mais baixo da catenária -->
+    <!-- Ponta do cabo conectada ao topo do poste -->
     <joint name="post_tether_joint" type="universal">
       <pose relative_to="catenary_post::base_link">
         0 0 0.3515 0 0 0

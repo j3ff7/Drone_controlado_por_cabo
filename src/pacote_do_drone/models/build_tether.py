@@ -38,6 +38,20 @@ def clamp_min(valor, minimo):
     return max(float(valor), minimo)
 
 
+def finite_parameter(name, value, *, positive=False, nonnegative=False):
+    try:
+        number = float(value)
+    except (TypeError, ValueError) as error:
+        raise ValueError(f"Parâmetro {name} precisa ser numérico.") from error
+    if not math.isfinite(number):
+        raise ValueError(f"Parâmetro {name} precisa ser finito.")
+    if positive and number <= 0.0:
+        raise ValueError(f"Parâmetro {name} precisa ser positivo.")
+    if nonnegative and number < 0.0:
+        raise ValueError(f"Parâmetro {name} não pode ser negativo.")
+    return number
+
+
 def dist3(p, q):
     return math.sqrt(
         (p[0] - q[0]) ** 2 +
@@ -133,34 +147,47 @@ def gerar_pontos_fixando_ponta(A, B, n, l, sag_para_cima=True, tol=1e-10):
 with open(caminho_json, 'r') as f:
     params = json.load(f)
 
-num_links = max(3, int(params.get("num_links", 50)))
+num_links_value = finite_parameter("num_links", params.get("num_links", 50), positive=True)
+if not num_links_value.is_integer() or num_links_value < 3:
+    raise ValueError("Parâmetro num_links precisa ser inteiro e pelo menos 3.")
+num_links = int(num_links_value)
 
-length = clamp_min(params.get("length", 0.05), 0.01)
-radius = clamp_min(params.get("radius", 0.003), 0.001)
-
-densidade_linear = float(params.get("densidade_linear", 0.04))
+length = finite_parameter("length", params.get("length", 0.05), positive=True)
+radius = finite_parameter("radius", params.get("radius", 0.003), positive=True)
+densidade_linear = finite_parameter(
+    "densidade_linear", params.get("densidade_linear", 0.04), positive=True
+)
 
 # Ponto de ancoragem (origem do cabo dentro do proprio model)
-ancora_x = float(params.get("ancora_x", 0.2))
-ancora_y = float(params.get("ancora_y", 0.0))
-ancora_z = float(params.get("ancora_z", 0.0))
+ancora_x = finite_parameter("ancora_x", params.get("ancora_x", 0.2))
+ancora_y = finite_parameter("ancora_y", params.get("ancora_y", 0.0))
+ancora_z = finite_parameter("ancora_z", params.get("ancora_z", 0.0))
 
 # Ponto alvo da ponta do cabo, relativo a ancora (define so a DIREÇÃO;
 # quem manda ate onde a ponta chega e num_links * length)
-cabo_fim_x = float(params.get("cabo_fim_x", 1.0))
-cabo_fim_y = float(params.get("cabo_fim_y", 0.0))
-cabo_fim_z = float(params.get("cabo_fim_z", 0.2))
+cabo_fim_x = finite_parameter("cabo_fim_x", params.get("cabo_fim_x", 1.0))
+cabo_fim_y = finite_parameter("cabo_fim_y", params.get("cabo_fim_y", 0.0))
+cabo_fim_z = finite_parameter("cabo_fim_z", params.get("cabo_fim_z", 0.2))
 
 fixar_ponta = bool(params.get("fixar_ponta", False))
-fixacao_x = float(params.get("fixacao_x", 2.5))
-fixacao_y = float(params.get("fixacao_y", 0.0))
-fixacao_z = float(params.get("fixacao_z", -0.03))
+# fixacao_* são coordenadas locais do modelo do cabo. No conjunto tethered_system,
+# o modelo do cabo recebe um offset vertical de 0.20 m; a referência global deve
+# considerar esse offset (ex.: z local 0.1515 m -> z global 0.3515 m).
+fixacao_x = finite_parameter("fixacao_x", params.get("fixacao_x", 2.5))
+fixacao_y = finite_parameter("fixacao_y", params.get("fixacao_y", 0.0))
+fixacao_z = finite_parameter("fixacao_z", params.get("fixacao_z", -0.03))
 sag_para_cima = bool(params.get("sag_para_cima", True))
 fixar_ponta_kinematica = bool(params.get("fixar_ponta_kinematica", False))
 
-damping_junta = float(params.get("damping_junta", 0.5))
-friction_junta = float(params.get("friction_junta", 0.1))
-limite_junta_deg = float(params.get("limite_junta_deg", 30.0))
+damping_junta = finite_parameter(
+    "damping_junta", params.get("damping_junta", 0.5), nonnegative=True
+)
+friction_junta = finite_parameter(
+    "friction_junta", params.get("friction_junta", 0.1), nonnegative=True
+)
+limite_junta_deg = finite_parameter(
+    "limite_junta_deg", params.get("limite_junta_deg", 30.0), positive=True
+)
 
 # ============================================================
 # GERAÇÃO DOS PONTOS
@@ -244,7 +271,11 @@ limite_xml = f"""
           <upper>{limite_rad:.6f}</upper>
         </limit>"""
 limite_ponta_rad = math.radians(
-    float(params.get("limite_junta_ponta_deg", limite_junta_deg))
+    finite_parameter(
+        "limite_junta_ponta_deg",
+        params.get("limite_junta_ponta_deg", limite_junta_deg),
+        positive=True,
+    )
 )
 limite_ponta_xml = f"""
         <limit>

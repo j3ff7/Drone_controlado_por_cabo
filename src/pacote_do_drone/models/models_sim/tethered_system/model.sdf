@@ -11,6 +11,7 @@
     <!-- Cabo -->
     <include merge="true">
       <uri>model://tether</uri>
+      <!-- Offset do modelo: fixacao_z nos parâmetros é coordenada local do cabo. -->
       <pose>0 0 0.2 0 0 0</pose>
     </include>
 

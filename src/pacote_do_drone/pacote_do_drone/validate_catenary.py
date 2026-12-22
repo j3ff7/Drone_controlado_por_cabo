@@ -13,6 +13,7 @@ from pacote_do_drone.catenary import (
     theoretical_cable_point_from_drone,
     theoretical_drone_tension_n,
     theoretical_support_tension_n,
+    theoretical_tension_components_n,
 )
 
 
@@ -76,8 +77,13 @@ def analyze_pose(path, waypoint, stabilization_s, support_reference):
     support_position_errors = []
     measured_lengths = []
     measured_root_angles = []
+    measured_support_angles = []
     anchor_forces = []
     tip_forces = []
+    anchor_sensor_components = []
+    tip_sensor_components = []
+    anchor_sensor_frames = set()
+    tip_sensor_frames = set()
     anchor_ages = []
     tip_ages = []
     support_drifts = []
@@ -131,8 +137,21 @@ def analyze_pose(path, waypoint, stabilization_s, support_reference):
         measured_root_angles.append(
             (float(row["alpha_d_rad"]), float(row["beta_d_rad"]))
         )
+        measured_support_angles.append(
+            (float(row["alpha_p_rad"]), float(row["beta_p_rad"]))
+        )
         anchor_forces.append(float(row["anchor_force_norm"]))
         tip_forces.append(float(row["tip_force_norm"]))
+        anchor_sensor_components.append(tuple(
+            float(row[f"anchor_force_{axis}"]) for axis in "xyz"
+        ))
+        tip_sensor_components.append(tuple(
+            float(row[f"tip_force_{axis}"]) for axis in "xyz"
+        ))
+        if row.get("anchor_force_frame_id"):
+            anchor_sensor_frames.add(row["anchor_force_frame_id"])
+        if row.get("tip_force_frame_id"):
+            tip_sensor_frames.add(row["tip_force_frame_id"])
         sample_time = float(row["time_s"])
         anchor_ages.append(
             abs(sample_time - float(row["anchor_sensor_time_s"]))
@@ -145,15 +164,30 @@ def analyze_pose(path, waypoint, stabilization_s, support_reference):
         )
         support_drifts.append(distance(support_position, support_reference))
 
-    expected_slope = -math.radians(
-        waypoint["theoretical_endpoint_slope_deg"]
-    )
+    expected_root_alpha = math.radians(waypoint["theoretical_drone_alpha_deg"])
+    expected_root_beta = math.radians(waypoint["theoretical_drone_beta_deg"])
+    expected_support_alpha = math.radians(waypoint["theoretical_support_alpha_deg"])
+    expected_support_beta = math.radians(waypoint["theoretical_support_beta_deg"])
+    root_alpha_error = [
+        abs(wrap_angle(alpha - expected_root_alpha))
+        for alpha, _ in measured_root_angles
+    ]
     root_beta_error = [
-        abs(beta - expected_slope)
+        abs(wrap_angle(beta - expected_root_beta))
         for _, beta in measured_root_angles
+    ]
+    support_alpha_error = [
+        abs(wrap_angle(alpha - expected_support_alpha))
+        for alpha, _ in measured_support_angles
+    ]
+    support_beta_error = [
+        abs(wrap_angle(beta - expected_support_beta))
+        for _, beta in measured_support_angles
     ]
     expected_force = theoretical_drone_tension_n(waypoint)
     expected_support_force = theoretical_support_tension_n(waypoint)
+    anchor_components = theoretical_tension_components_n(waypoint, "drone")
+    support_components = theoretical_tension_components_n(waypoint, "support")
     measured_anchor_mean = mean(anchor_forces)
     measured_tip_mean = mean(tip_forces)
     anchor_errors = [force - expected_force for force in anchor_forces]
@@ -171,9 +205,31 @@ def analyze_pose(path, waypoint, stabilization_s, support_reference):
         "theoretical_endpoint_slope_deg": (
             waypoint["theoretical_endpoint_slope_deg"]
         ),
+        "theoretical_drone_elevation_deg": waypoint["theoretical_drone_elevation_deg"],
+        "theoretical_support_elevation_deg": waypoint["theoretical_support_elevation_deg"],
+        "azimuth_support_to_drone_deg": waypoint["azimuth_support_to_drone_deg"],
+        "theoretical_drone_alpha_deg": waypoint["theoretical_drone_alpha_deg"],
+        "theoretical_drone_beta_deg": waypoint["theoretical_drone_beta_deg"],
+        "theoretical_support_alpha_deg": waypoint["theoretical_support_alpha_deg"],
+        "theoretical_support_beta_deg": waypoint["theoretical_support_beta_deg"],
+        "angle_reference_convention": waypoint["angle_reference_convention"],
         "target_height_consistency_error_m": (
             waypoint["target_height_consistency_error_m"]
         ),
+        "target_position_consistency_error_m": (
+            waypoint["target_position_consistency_error_m"]
+        ),
+        "support_position_consistency_error_m": (
+            waypoint["support_position_consistency_error_m"]
+        ),
+        "arc_length_reconstructed_m": waypoint["arc_length_reconstructed_m"],
+        "arc_length_error_m": waypoint["arc_length_error_m"],
+        "num_links_theory": waypoint["num_links"],
+        "link_length_theory_m": waypoint["link_length_m"],
+        "cable_length_theory_m": waypoint["cable_length_m"],
+        "radius_theory_m": waypoint["radius_m"],
+        "linear_density_theory_kg_m": waypoint["linear_density_kg_m"],
+        "gravity_theory_m_s2": waypoint["gravity_m_s2"],
         "samples": len(rows),
         "free_length_theory_m": waypoint["free_length_m"],
         "supported_length_theory_m": waypoint["supported_length_m"],
@@ -189,12 +245,37 @@ def analyze_pose(path, waypoint, stabilization_s, support_reference):
         "alpha_root_measured_circular_mean_deg": math.degrees(
             circular_mean([angle[0] for angle in measured_root_angles])
         ),
+        "alpha_root_theory_deg": waypoint["theoretical_drone_alpha_deg"],
+        "alpha_root_abs_error_mean_deg": math.degrees(mean(root_alpha_error)),
         "beta_root_measured_mean_deg": math.degrees(
             mean([angle[1] for angle in measured_root_angles])
         ),
+        "beta_root_theory_deg": waypoint["theoretical_drone_beta_deg"],
         "beta_root_abs_error_mean_deg": math.degrees(mean(root_beta_error)),
+        "alpha_support_measured_circular_mean_deg": math.degrees(
+            circular_mean([angle[0] for angle in measured_support_angles])
+        ),
+        "alpha_support_theory_deg": waypoint["theoretical_support_alpha_deg"],
+        "alpha_support_abs_error_mean_deg": math.degrees(mean(support_alpha_error)),
+        "beta_support_measured_mean_deg": math.degrees(
+            mean([angle[1] for angle in measured_support_angles])
+        ),
+        "beta_support_theory_deg": waypoint["theoretical_support_beta_deg"],
+        "beta_support_abs_error_mean_deg": math.degrees(mean(support_beta_error)),
         "anchor_force_measured_mean_N": measured_anchor_mean,
         "anchor_force_theory_N": expected_force,
+        "anchor_force_theory_horizontal_N": anchor_components["horizontal_magnitude_N"],
+        "anchor_force_theory_x_world_N": anchor_components["force_world_x_N"],
+        "anchor_force_theory_y_world_N": anchor_components["force_world_y_N"],
+        "anchor_force_theory_z_world_N": anchor_components["force_world_z_N"],
+        "anchor_sensor_force_x_mean_N": mean([v[0] for v in anchor_sensor_components]),
+        "anchor_sensor_force_y_mean_N": mean([v[1] for v in anchor_sensor_components]),
+        "anchor_sensor_force_z_mean_N": mean([v[2] for v in anchor_sensor_components]),
+        "anchor_sensor_force_frame_id": ";".join(sorted(anchor_sensor_frames)),
+        "tip_sensor_force_x_mean_N": mean([v[0] for v in tip_sensor_components]),
+        "tip_sensor_force_y_mean_N": mean([v[1] for v in tip_sensor_components]),
+        "tip_sensor_force_z_mean_N": mean([v[2] for v in tip_sensor_components]),
+        "tip_sensor_force_frame_id": ";".join(sorted(tip_sensor_frames)),
         "anchor_force_bias_N": mean(anchor_errors),
         "anchor_force_std_N": statistics.pstdev(anchor_forces),
         "anchor_force_rmse_N": rms(anchor_errors),
@@ -203,6 +284,10 @@ def analyze_pose(path, waypoint, stabilization_s, support_reference):
         ),
         "tip_force_measured_mean_N": measured_tip_mean,
         "tip_force_theory_N": expected_support_force,
+        "tip_force_theory_horizontal_N": support_components["horizontal_magnitude_N"],
+        "tip_force_theory_x_world_N": support_components["force_world_x_N"],
+        "tip_force_theory_y_world_N": support_components["force_world_y_N"],
+        "tip_force_theory_z_world_N": support_components["force_world_z_N"],
         "tip_force_bias_N": mean(tip_errors),
         "tip_force_std_N": statistics.pstdev(tip_forces),
         "tip_force_rmse_N": rms(tip_errors),
@@ -217,9 +302,9 @@ def analyze_pose(path, waypoint, stabilization_s, support_reference):
 
 
 def mission_pose_files(directory):
-    pattern = re.compile(r"^pose_(\d{2})(?:_visit_\d{2})?\.csv$")
+    pattern = re.compile(r"^pose_(\d{2,})(?:_visit_\d{2,})?\.csv$")
     found = {}
-    for path in directory.glob("pose_*.csv"):
+    for path in sorted(directory.glob("pose_*.csv")):
         match = pattern.fullmatch(path.name)
         if match:
             pose = int(match.group(1))
@@ -227,8 +312,27 @@ def mission_pose_files(directory):
     return [(pose, path) for pose in sorted(found) for path in found[pose]]
 
 
-def validate_mission(directory, output, stabilization_s, parameters_path=None):
-    waypoints = catenary_waypoints(parameters_path)
+def validate_mission(
+    directory,
+    output,
+    stabilization_s,
+    parameters_path=None,
+    scenario_id=None,
+):
+    if parameters_path is None:
+        snapshot = directory / "parameters_used.json"
+        if snapshot.is_file():
+            parameters_path = snapshot
+    manifest_path = directory / "mission_manifest.json"
+    manifest = None
+    if manifest_path.is_file():
+        with manifest_path.open(encoding="utf-8") as source:
+            manifest = json.load(source)
+        waypoints = tuple(
+            entry["waypoint"] for entry in manifest.get("poses", [])
+        )
+    else:
+        waypoints = catenary_waypoints(parameters_path, scenario_id)
     files = mission_pose_files(directory)
     if not files:
         raise FileNotFoundError(f"Não encontrei pose_XX.csv em {directory}")
@@ -260,43 +364,71 @@ def validate_mission(directory, output, stabilization_s, parameters_path=None):
     for pose_number, path in files:
         if pose_number < 1 or pose_number > len(waypoints):
             raise ValueError(f"Pose fora do plano teórico: {path.name}")
+        waypoint = waypoints[pose_number - 1]
         result = analyze_pose(
             path,
-            waypoints[pose_number - 1],
+            waypoint,
             stabilization_s,
             support_reference,
         )
+        result["scenario_id"] = waypoint["scenario_id"]
+        result["scenario_name"] = waypoint["scenario_name"]
+        if manifest:
+            manifest_entry = manifest["poses"][pose_number - 1]
+            result["pose_id"] = manifest_entry["pose_id"]
+            result["measurement_role"] = manifest_entry.get(
+                "measurement_role", "sample"
+            )
+            result["mission_id"] = manifest["mission_id"]
+            result["validation_mode"] = manifest["mode"]
+            result["pose_slack_m"] = waypoint.get("cable_slack_m", math.nan)
+            result["pose_horizontal_distance_m"] = waypoint.get(
+                "horizontal_span_m", math.nan
+            )
+            result["pose_height_difference_m"] = waypoint.get(
+                "vertical_rise_m", math.nan
+            )
+            result["order_seed"] = manifest.get("order_seed")
+            result["generation_seed"] = manifest.get("generation_seed")
+        else:
+            result["pose_id"] = f"{waypoint['scenario_id']}_{pose_number:03d}"
+            result["measurement_role"] = "sample"
+            result["mission_id"] = directory.name
+            result["validation_mode"] = waypoint["scenario_id"]
+            result["pose_slack_m"] = waypoint.get("cable_slack_m", math.nan)
+            result["pose_horizontal_distance_m"] = waypoint.get(
+                "horizontal_span_m", math.nan
+            )
+            result["pose_height_difference_m"] = waypoint.get(
+                "vertical_rise_m", math.nan
+            )
+            result["order_seed"] = ""
+            result["generation_seed"] = ""
+        criteria = waypoint["acceptance_criteria"]
+        failed_criteria = []
+        for criterion, limit in criteria.items():
+            metric = criterion.removeprefix("max_")
+            use_absolute_value = metric.endswith("_abs")
+            if use_absolute_value:
+                metric = metric.removesuffix("_abs")
+            measured = float(result[metric])
+            if use_absolute_value:
+                measured = abs(measured)
+            if measured > float(limit):
+                failed_criteria.append(criterion)
+        result["criteria_pass"] = not failed_criteria
+        result["criteria_failed"] = json.dumps(failed_criteria)
         result["source_file"] = path.name
         rows.append(result)
 
-    fields = [
-        "source_file", "pose", "drone_target_x_m", "drone_target_y_m",
-        "drone_target_z_m", "support_target_x_m", "support_target_y_m",
-        "support_target_z_m", "catenary_model", "theoretical_endpoint_slope_deg",
-        "target_height_consistency_error_m", "samples",
-        "free_length_theory_m", "supported_length_theory_m",
-        "cable_length_measured_mean_m",
-        "root_position_error_rms_m", "root_position_error_max_m",
-        "support_position_error_rms_m", "support_position_error_max_m",
-        "shape_rms_error_m", "shape_max_error_m",
-        "shape_rms_endpoint_aligned_m", "shape_max_endpoint_aligned_m",
-        "alpha_root_measured_circular_mean_deg",
-        "beta_root_measured_mean_deg", "beta_root_abs_error_mean_deg",
-        "anchor_force_measured_mean_N", "anchor_force_theory_N",
-        "anchor_force_bias_N", "anchor_force_std_N", "anchor_force_rmse_N",
-        "anchor_force_error_pct", "tip_force_measured_mean_N",
-        "tip_force_theory_N", "tip_force_bias_N", "tip_force_std_N",
-        "tip_force_rmse_N", "tip_force_error_pct",
-        "anchor_time_offset_mean_ms", "tip_time_offset_mean_ms",
-        "support_drift_max_m",
-    ]
+    fields = list(rows[0].keys())
     output.parent.mkdir(parents=True, exist_ok=True)
     with output.open("w", newline="", encoding="utf-8") as target:
         writer = csv.DictWriter(target, fieldnames=fields)
         writer.writeheader()
         writer.writerows(rows)
 
-    print("=== Comparação com catenária ligada ao poste fixo ===")
+    print("=== Comparação com catenária entre os dois pontos de conexão ===")
     print(
         "Pose | pos. raiz | pos. ponta | forma RMS alinhada | erro beta | "
         "viés tensão drone | viés tensão ponta"
@@ -313,6 +445,12 @@ def validate_mission(directory, output, stabilization_s, parameters_path=None):
         )
     print(f"Resultado detalhado: {output}")
     print(f"Poses teóricas calculadas: {len(waypoints)}.")
+    if waypoints[0]["acceptance_criteria"]:
+        passed = sum(row["criteria_pass"] for row in rows)
+        print(
+            f"Critérios preliminares: {passed}/{len(rows)} poses aprovadas. "
+            "Consulte criteria_failed no relatório para os critérios reprovados."
+        )
 
 
 def main():
@@ -334,6 +472,11 @@ def main():
         default=None,
         help="JSON de parâmetros correspondente à missão (padrão: configuração atual do pacote).",
     )
+    parser.add_argument(
+        "--scenario",
+        default=None,
+        help="ID do cenário no JSON (padrão: cenário ativo no snapshot da missão).",
+    )
     args = parser.parse_args()
     if args.estabilizacao < 0.0:
         parser.error("A estabilização não pode ser negativa.")
@@ -343,6 +486,7 @@ def main():
         output,
         args.estabilizacao,
         args.parameters,
+        args.scenario,
     )
 
 

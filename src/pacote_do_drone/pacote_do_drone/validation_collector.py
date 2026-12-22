@@ -151,9 +151,9 @@ class ColetorValidacao(Node):
         visit = self.pose_visits.get(pose_index, 0) + 1
         self.pose_visits[pose_index] = visit
         filename = (
-            f"pose_{pose_index + 1:02d}.csv"
+            f"pose_{pose_index + 1:03d}.csv"
             if visit == 1
-            else f"pose_{pose_index + 1:02d}_visit_{visit:02d}.csv"
+            else f"pose_{pose_index + 1:03d}_visit_{visit:02d}.csv"
         )
         self.active_pose = pose_index
         file_path = self.run_directory / filename
@@ -474,10 +474,8 @@ class ColetorValidacao(Node):
 
         tether_length = sum(
             math.dist(first, second)
-            for first, second in zip(points_world, points_world[1:])
+            for first, second in zip(points_world[1:], points_world[2:])
         )
-        # The root and segment_1 origins coincide at their joint pivot.
-        # Measure the first segment along its physical span instead.
         if len(points) < 3:
             return
         alpha_d, beta_d = self.tangent_angles(

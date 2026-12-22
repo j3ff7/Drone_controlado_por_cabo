@@ -3,6 +3,7 @@
   "length": 0.06,
   "radius": 0.003,
   "densidade_linear": 0.04,
+  "gravity_m_s2": 9.81,
   "ancora_x": 0.0,
   "ancora_y": 0.0,
   "ancora_z": 0.0,
@@ -19,29 +20,37 @@
   "friction_junta": 0.0,
   "limite_junta_deg": 30,
   "limite_junta_ponta_deg": 40,
+  "pose_generation": {
+    "pilot_count": 25,
+    "full_bank_count": 100,
+    "minimum_cable_slack_m": 0.15,
+    "drift_control_pose_number": 3,
+    "workspace_bounds_world_m": null,
+    "maximum_theoretical_anchor_tension_N": null
+  },
   "catenary_validation": {
+    "supported_length_m": 0.0,
     "support_connection_world_m": [1.7, 0.0, 0.3515],
-    "poses": [
-      {
-        "pose": 1,
-        "drone_attachment_world_m": [-0.12, 0.0, 1.7]
-      },
-      {
-        "pose": 2,
-        "drone_attachment_world_m": [0.0, 0.0, 1.9]
-      },
-      {
-        "pose": 3,
-        "drone_attachment_world_m": [0.1, 0.5, 1.9]
-      },
-      {
-        "pose": 4,
-        "drone_attachment_world_m": [0.3, 0.0, 1.9]
-      },
-      {
-        "pose": 5,
-        "drone_attachment_world_m": [0.6, 0.0, 2.1]
+    "active_scenario": "baseline_5",
+    "scenarios": {
+      "baseline_5": {
+        "name": "Baseline 5 poses",
+        "purpose": "Validar posição da raiz, forma do cabo, ângulos e tensão em cinco geometrias viáveis.",
+        "acceptance_criteria": {
+          "max_root_position_error_rms_m": 0.05,
+          "max_shape_rms_endpoint_aligned_m": 0.03,
+          "max_alpha_root_abs_error_mean_deg": 3.0,
+          "max_beta_root_abs_error_mean_deg": 3.0,
+          "max_anchor_force_error_pct_abs": 10.0
+        },
+        "poses": [
+          {"pose": 1, "drone_attachment_world_m": [-0.1, 0.0, 1.65]},
+          {"pose": 2, "drone_attachment_world_m": [0.0, 0.0, 1.75]},
+          {"pose": 3, "drone_attachment_world_m": [0.1, 0.25, 1.85]},
+          {"pose": 4, "drone_attachment_world_m": [0.25, -0.25, 1.95]},
+          {"pose": 5, "drone_attachment_world_m": [0.4, 0.35, 2.05]}
+        ]
       }
-    ]
+    }
   }
 }
