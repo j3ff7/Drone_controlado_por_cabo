@@ -26,7 +26,8 @@ def read_json(path):
 
 
 def run(directory, links, domain, neutral, flight_script="fly_x500_tether_orbit.py",
-        altitude=None, anchor_diagnostics=False, tip_limit=None, tip_type=None):
+        altitude=None, anchor_diagnostics=False, tip_limit=None, tip_type=None,
+        record_geometry=False):
     directory.mkdir()
     capture = directory / "capture"
     processes = []
@@ -70,7 +71,9 @@ def run(directory, links, domain, neutral, flight_script="fly_x500_tether_orbit.
                       "-e", "--json-output", "-t", topic)
         recorder = start("capture.log", sys.executable,
                          str(SCRIPTS / "check_x500_tether_angles.py"), str(capture),
-                         "--duration", "250")
+                         "--duration", "250",
+                         *(["--geometry-csv", str(capture / "geometry.csv")]
+                           if record_geometry else []))
         launch = start("launch.log", "ros2", "launch", "drone_sim", "start_post.launch.py",
                        "gui:=false", "post_collision:=true", f"tether_links:={links}",
                        f"neutral_frames:={str(neutral).lower()}",
@@ -170,6 +173,7 @@ def run(directory, links, domain, neutral, flight_script="fly_x500_tether_orbit.
         except (ImportError, OSError, KeyError, ValueError, IndexError):
             pass
     return {"links": links, "neutral_frames": neutral, "runtime": str(runtime),
+            "record_geometry": record_geometry,
             "anchor_diagnostics": anchor_diagnostics, "tip_joint_limit_override_deg": tip_limit,
             "tip_joint_type_override": tip_type,
             "status": ("dart_abort" if dart_abort else
@@ -187,6 +191,7 @@ def main():
     parser.add_argument("output", type=Path)
     parser.add_argument("--links", nargs="+", type=int, default=[30, 60, 90])
     parser.add_argument("--original-frames", action="store_true")
+    parser.add_argument("--record-geometry", action="store_true")
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--hover-localization", action="store_true",
                       help="Fly one fixed waypoint instead of the orbital experiment.")
@@ -220,7 +225,7 @@ def main():
                   "fly_x500_tether_orbit.py")
         row = run(path, count, args.domain, not args.original_frames, script,
                   args.altitude, args.anchor_diagnostics, args.tip_joint_limit,
-                  args.tip_joint_type)
+                  args.tip_joint_type, args.record_geometry)
         records.append(row)
         (path / "summary.json").write_text(json.dumps(row, indent=2) + "\n")
         temporary = summary_path.with_suffix(".tmp")

@@ -78,7 +78,8 @@ def rtf_metrics(stats, motion):
     return metrics
 
 
-def run(directory, scenario, count, *, timeout, domain, uncapped, neutral_frames):
+def run(directory, scenario, count, *, timeout, domain, uncapped, neutral_frames,
+        record_geometry=False):
     case, mode, heading = SCENARIOS[scenario]
     directory.mkdir()
     motion_path = directory / "motion.csv"
@@ -103,6 +104,8 @@ def run(directory, scenario, count, *, timeout, domain, uncapped, neutral_frames
                                 str(directory / "contacts.csv")]
     if neutral_frames:
         commands["measurements"].extend(["--rod-axes", str(artifacts / "segment_axes.json")])
+    if record_geometry:
+        commands["measurements"].extend(["--geometry-csv", str(directory / "geometry.csv")])
     commands["gazebo"] = [
         "ros2", "launch", "drone_sim", "rover_orbit.launch.py", "gui:=false", "tether:=true",
         f"tether_case:={case}", f"tether_links:={count}", f"heading_mode:={heading}",
@@ -164,6 +167,7 @@ def run(directory, scenario, count, *, timeout, domain, uncapped, neutral_frames
         "length_m": TETHER_CASES[case][1] * LINK_LENGTH_M,
         "uncapped": uncapped,
         "neutral_frames": neutral_frames,
+        "record_geometry": record_geometry,
         **measurement_summary,
         **rtf_metrics(stats, motion),
     }
@@ -187,6 +191,7 @@ def main():
     parser.add_argument("--domain", default="81")
     parser.add_argument("--capped", action="store_true")
     parser.add_argument("--neutral-frames", action="store_true")
+    parser.add_argument("--record-geometry", action="store_true")
     parser.add_argument("--resume", action="store_true",
                         help="Keep completed records and run only the requested missing cases.")
     args = parser.parse_args()
@@ -200,6 +205,7 @@ def main():
     records = json.loads(summary_path.read_text()) if summary_path.is_file() else []
     by_case = {(record["links"], record["scenario"]): record for record in records}
     if any(record.get("neutral_frames") != args.neutral_frames
+           or record.get("record_geometry", False) != args.record_geometry
            or record["uncapped"] != (not args.capped) for record in records):
         parser.error("resume requires the original frame and pacing options")
     for count in args.links:
@@ -210,7 +216,8 @@ def main():
             if path.exists():
                 path.rename(path.with_name(path.name + "_partial_" + uuid.uuid4().hex[:8]))
             result = run(path, scenario, count, timeout=args.timeout, domain=args.domain,
-                         uncapped=not args.capped, neutral_frames=args.neutral_frames)
+                         uncapped=not args.capped, neutral_frames=args.neutral_frames,
+                         record_geometry=args.record_geometry)
             records.append(result)
             (path / "summary.json").write_text(json.dumps(result, indent=2) + "\n")
             temporary = summary_path.with_suffix(".tmp")

@@ -1,4 +1,4 @@
-function stats = compare_localization_catenary_angles(captureDirs, labels, cableLength, showPlots)
+function stats = compare_localization_catenary_angles(captureDirs, labels, cableLength, showPlots, phaseName)
 %COMPARE_LOCALIZATION_CATENARY_ANGLES Measured vs. catenary tangent angles at both cable ends.
 %   STATS = COMPARE_LOCALIZATION_CATENARY_ANGLES(DIRS) reads localization.csv in each
 %   capture directory (written by evaluate_tether_localization.py) and computes, in
@@ -23,6 +23,7 @@ arguments
     labels (1,:) string = string.empty
     cableLength (1,1) double {mustBePositive} = 2.40
     showPlots (1,1) logical = usejava('desktop')
+    phaseName (1,1) string = "localization_orbit"
 end
 if isempty(labels)
     labels = arrayfun(@folderLabel, captureDirs);
@@ -31,7 +32,7 @@ assert(numel(labels) == numel(captureDirs), "Give one label per capture director
 
 rows = cell(numel(captureDirs), 1);
 for k = 1:numel(captureDirs)
-    d = readtable(fullfile(captureDirs(k), "localization.csv"));
+    d = readAngles(captureDirs(k), phaseName);
     theory = catenaryEndAngles(d.truth_x_m, d.truth_y_m, d.truth_z_m, cableLength);
     t = d.hover_s;
 
@@ -41,10 +42,13 @@ for k = 1:numel(captureDirs)
     err.drone = [wrapDeg(meas.drone(:, 1) - theory.drone_az), meas.drone(:, 2) - theory.drone_el];
 
     % Independent check: the MATLAB catenary must reproduce the Python ideal angles.
-    pyDiff = max(abs([wrapDeg(theory.anchor_az - d.anchor_ideal_az_deg), ...
-        theory.anchor_el - d.anchor_ideal_el_deg, ...
-        wrapDeg(theory.drone_az - d.drone_ideal_az_deg), ...
-        theory.drone_el - d.drone_ideal_el_deg]), [], 'all', 'omitnan');
+    pyDiff = NaN;
+    if ismember('anchor_ideal_az_deg',d.Properties.VariableNames)
+        pyDiff = max(abs([wrapDeg(theory.anchor_az - d.anchor_ideal_az_deg), ...
+            theory.anchor_el - d.anchor_ideal_el_deg, ...
+            wrapDeg(theory.drone_az - d.drone_ideal_az_deg), ...
+            theory.drone_el - d.drone_ideal_el_deg]), [], 'all', 'omitnan');
+    end
 
     rows{k} = table(labels(k), height(d), ...
         rmsOmit(err.anchor(:, 1)), rmsOmit(err.anchor(:, 2)), ...
@@ -78,22 +82,48 @@ for k = 1:numel(captureDirs)
         plot(ax, t, err.(e)(:, 1), t, err.(e)(:, 2));
         yline(ax, 0, 'k:', 'HandleVisibility', 'off');
         ylabel(ax, "Sensor - catenary (deg)");
-        xlabel(ax, 'Orbit time (s)');
+        xlabel(ax, 'Selected phase time (s)');
         legend(ax, sprintf('Azimuth (RMS %.2f)', rmsOmit(err.(e)(:, 1))), ...
             sprintf('Elevation (RMS %.2f)', rmsOmit(err.(e)(:, 2))), 'Location', 'best');
         grid(ax, 'on');
     end
     exportgraphics(fig, fullfile(captureDirs(k), "catenary_angle_comparison.png"), 'Resolution', 150);
+    exportgraphics(fig, fullfile(captureDirs(k), "catenary_angle_comparison.pdf"), 'ContentType', 'vector');
     if showPlots
         fig.Visible = 'on';
     else
         close(fig);
     end
 end
+
 stats = vertcat(rows{:});
 disp(stats);
 end
 
+function d = readAngles(directory, phaseName)
+% Preserve the original orbit cross-check; hover angles can be read directly.
+path = fullfile(directory, "localization.csv");
+if phaseName == "localization_orbit" && isfile(path)
+    d = readtable(path);
+    if ismember('anchor_az_world_deg',d.Properties.VariableNames), return; end
+end
+m = readtable(fullfile(directory,"measurements.csv"));
+flight = jsondecode(fileread(fullfile(directory,"phases.json")));
+phase = flight.phases(strcmp({flight.phases.name},phaseName));
+assert(numel(phase)==1,'Expected exactly one requested phase.');
+m = m(m.sim_time_ns >= phase.start_ns & m.sim_time_ns <= phase.end_ns,:);
+assert(~isempty(m),'No samples in requested phase.');
+d = table((m.sim_time_ns-phase.start_ns)*1e-9,'VariableNames',{'hover_s'});
+for axis = ["x","y","z"]
+    d.("truth_"+axis+"_m") = m.("drone_mount_"+axis+"_m") - m.("anchor_mount_"+axis+"_m");
+end
+for endpoint = ["anchor","drone"]
+    x=m.(endpoint+"_world_x"); y=m.(endpoint+"_world_y"); z=m.(endpoint+"_world_z");
+    h=hypot(x,y); az=atan2d(y,x); az(h<1e-6)=NaN;
+    d.(endpoint+"_az_world_deg")=az;
+    d.(endpoint+"_el_world_deg")=atan2d(-z,h);
+end
+end
 function out = catenaryEndAngles(dx, dy, dz, L)
 %CATENARYENDANGLES End tangents of the heavy cable of length L between the anchor
 %   (origin) and the drone attachment (dx, dy, dz). With h the horizontal span and

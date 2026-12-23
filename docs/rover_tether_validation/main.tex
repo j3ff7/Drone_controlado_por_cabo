@@ -9,7 +9,7 @@
 \title{Virtual Tether Sensor Validation\\
   \large Rover and X500 experiments}
 \author{rlima.rogerio}
-\date{20 December 2026}
+\date{20 December 2026 (validation guide added 23 December 2026)}
 
 \begin{document}
 \maketitle
@@ -488,6 +488,7 @@ modelled rather than taken from the present values.
 \includegraphics[width=\linewidth]{symmetric_angles.pdf}
 \caption{Symmetric case. Measured and predicted angles (left); measured
 minus theoretical angles (right). Azimuth is unwrapped for display.}
+\label{fig:symmetric-angles}
 \end{figure}
 
 \begin{figure}[p]
@@ -495,9 +496,270 @@ minus theoretical angles (right). Azimuth is unwrapped for display.}
 \includegraphics[width=\linewidth]{asymmetric_angles.pdf}
 \caption{Asymmetric case with a 1 m rover mast. Same comparison and
 conventions as for the symmetric case.}
+\label{fig:asymmetric-angles}
 \end{figure}
 
+\section{Validation guide}
+\label{sec:validation-guide}
+The simulated cable is validated against the ideal inextensible
+catenary between the \emph{true} endpoints (Section~2) in three ways:
+\begin{enumerate}
+\item \textbf{End angles in time:} the virtual sensors at both ends
+  are compared with the catenary tangents, sample by sample.
+\item \textbf{Localization:} the drone position is reconstructed
+  from the two sensor angles and the cable length
+  (Fig.~\ref{fig:x500-ball-localization-3d}).
+\item \textbf{Link positions:} the world position of every joint is
+  compared with the catenary point at the same arc length.
+\end{enumerate}
+Each check is run with fixed endpoints (static bench, rover before
+it moves, X500 hover) and with moving endpoints (rover and X500
+orbits). Table~\ref{tab:validation-cases} lists the commands, and
+Sections~\ref{sec:guide-static}--\ref{sec:guide-shape} give them in
+full. All commands run from the repository root, in a shell with ROS~2
+Humble and the \path{install/drone-sim} overlay sourced (see
+Section~\ref{sec:reproduction} for the build); the MATLAB commands
+assume \texttt{addpath('MATLAB')}.
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\caption{Validation cases, capture tools and MATLAB analyses.}
+\label{tab:validation-cases}
+\begin{tabular}{llll}
+\toprule
+Case & Endpoints & Capture (Python) & MATLAB analysis \\
+\midrule
+Static bench & fixed & \path{static_catenary_benchmark} & \path{plot_static_catenary_benchmark} \\
+Rover orbit & fixed, moving & \path{rover_link_benchmark} & \path{plot_rover_tether_validation} \\
+X500 hover, orbit & fixed, moving & \path{x500_link_benchmark} & \path{compare_localization_catenary_angles} \\
+& & & \path{plot_localization_3d} \\
+All (link shape) & both & \texttt{--record-geometry} & \path{run_tether_shape_validation} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Fixed endpoints: static catenary bench}
+\label{sec:guide-static}
+A cable of $N$ links hangs between two fixed supports (1.10\,m and
+1.75\,m high, 2.0\,m apart, $L=2.40$\,m). The world plugin records the
+support wrenches and every link pose in \path{samples.csv}; the ideal
+profile is stored in \path{profile.csv}.
+\begin{verbatim}
+cmake -S src/drone_sim/experiments/static_catenary \
+  -B build/catenary_benchmark -DCMAKE_BUILD_TYPE=Release
+cmake --build build/catenary_benchmark -j 4
+ulimit -c 0
+PYTHONPATH="$PWD/src/drone_sim" python3 \
+  src/drone_sim/scripts/static_catenary_benchmark.py \
+  results/static_catenary_link_sweep --links 30 60 90 \
+  --duration 40 --repeats 3
+\end{verbatim}
+In MATLAB,
+\begin{verbatim}
+plot_static_catenary_benchmark("results/static_catenary_link_sweep", true)
+\end{verbatim}
+plots the profiles, the end-angle and tension errors and the
+real-time factor.
+
+\subsection{Moving endpoints: rover orbit}
+\label{sec:guide-rover}
+The rover holds still for the first 8\,s (fixed endpoints) and then
+orbits the anchor for one lap (moving endpoints). The benchmark driver
+launches Gazebo, the motion controller and the angle recorder, and
+with \texttt{--record-geometry} also writes \path{geometry.csv}:
+\begin{verbatim}
+bench=src/drone_sim/scripts/rover_link_benchmark.py
+python3 "$bench" results/validation_geometry_rover \
+  --links 30 --cases fixed_symmetric --record-geometry
+python3 "$bench" results/validation_geometry_rover_asymmetric \
+  --links 32 --cases fixed_asymmetric --record-geometry
+\end{verbatim}
+For a run with the Gazebo GUI, use the launch and recorder of
+Section~\ref{sec:reproduction} and add
+\texttt{--geometry-csv <dir>/geometry.csv} to
+\path{check_rover_tether.py}. The angle time series and their errors
+(Figs.~\ref{fig:symmetric-angles} and~\ref{fig:asymmetric-angles}) are
+produced by
+\begin{verbatim}
+plot_rover_tether_validation( ...
+  "build/rover-tether-symmetric/measurements.csv", ...
+  "build/rover-tether-asymmetric/measurements.csv")
+\end{verbatim}
+
+\subsection{Moving endpoints: X500 hover and localization orbit}
+\label{sec:guide-x500}
+The X500 takes off, hovers at 1.55\,m (fixed endpoints) and flies one
+360$^\circ$ orbit of radius 1.49\,m around the anchor post at a fixed
+heading (moving endpoints). Ball tip joint, neutral link frames:
+\begin{verbatim}
+python3 src/drone_sim/scripts/x500_link_benchmark.py \
+  results/validation_geometry_x500 --links 30 \
+  --orbit-localization --altitude 1.55 --record-geometry
+cap=results/validation_geometry_x500/n30/capture
+python3 src/drone_sim/scripts/evaluate_tether_localization.py \
+  "$cap" --phase localization_orbit
+\end{verbatim}
+Use \texttt{--hover-localization} and \texttt{--phase
+localization\_hover} for a hover-only run. The manual four-terminal
+procedure is in \path{docs/TETHER_LOCALIZATION_HOVER.md}; all terminals
+must share \texttt{ROS\_DOMAIN\_ID}. In MATLAB:
+\begin{verbatim}
+cap = "results/validation_geometry_x500/n30/capture";
+compare_localization_catenary_angles(cap, "X500 orbit", 2.4, true)
+plot_localization_3d(cap, "X500 orbit", 2.4, true)
+\end{verbatim}
+The first command recomputes the catenary independently of Python and
+plots sensor and catenary angles and their difference
+(Fig.~\ref{fig:x500-geometry-angles}); the second produces the 3D
+localization figure (Fig.~\ref{fig:x500-ball-localization-3d}).
+In this run (23 December, automated), the catenary localization error
+was 4.7\,cm RMS (maximum 10.6\,cm), against 3.4\,cm in the manual run of
+Table~\ref{tab:x500-localization}.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{x500_geometry_angles.png}
+\caption{X500 localization orbit (ball tip joint, 30 links, 1.55\,m).
+Sensor angles (black) and tangents of the ideal catenary through the
+true endpoints (red dashed) at the anchor (left) and drone (right);
+bottom: sensor minus catenary. Elevation is positive downward.}
+\label{fig:x500-geometry-angles}
+\end{figure}
+
+\subsection{Link positions versus the catenary}
+\label{sec:guide-shape}
+\path{geometry.csv} stores, at 10\,Hz, the world origin of every
+link; vertex $0$ is the origin of \texttt{segment\_1} and vertex $N$ is
+\texttt{tether\_tip}. In the generated models these origins coincide
+with the cable joints. For each sample,
+\path{tether_catenary_profile.m} builds the catenary through vertices
+$0$ and $N$ with length $L$. Vertex $i$ is then compared with the
+catenary point at the same arc length $s_i=iL/N$, not with the nearest
+point, so stretch and sliding along the curve also count as error.
+The end angles are compared twice: with the catenary tangent at the end
+(what the sensor model assumes) and with the chord of the catenary
+over the first link (what a rigid link of length $L/N$ can represent).
+\begin{verbatim}
+run_tether_shape_validation("results/shape_validation", true)
+% one case:
+plot_tether_shape_validation(csv, L, outDir, [t0 t1], label, true)
+\end{verbatim}
+The driver runs the six cases of Table~\ref{tab:shape-validation} and
+writes, per case, \path{shape_comparison.png}, \path{shape_angles.png},
+time series and errors as CSV files, and \path{shape_summary.json}. The
+time windows are in the \texttt{sim\_s} clock of each file: rover at rest
+0--8\,s and orbit 8--110\,s; X500 hover 28--30\,s and orbit
+30.2--83.5\,s (from \path{phases.json}).
+
+\begin{table}[htbp]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\caption{Link positions versus the catenary through the true endpoints.
+Shape: 3D distance per vertex at equal arc length. Elevation: RMS error
+of the end link direction against the catenary tangent / chord over
+the first link. Link length error was below 2\,\(\mu\)m in all cases.}
+\label{tab:shape-validation}
+\begin{tabular}{lrrrrr}
+\toprule
+Case & $N$ & Shape RMS & Shape max & Anchor el. & Mobile-end el. \\
+& & (mm) & (mm) & tan / chord ($^\circ$) & tan / chord ($^\circ$) \\
+\midrule
+Static bench, fixed & 30 & 0.7 & 2.0 & 1.45 / 0.13 & 0.65 / 0.10 \\
+Rover symmetric, at rest & 30 & 0.2 & 0.7 & 0.83 / 0.04 & 0.75 / 0.05 \\
+Rover symmetric, orbit & 30 & 0.4 & 4.3 & 0.83 / 0.03 & 0.75 / 0.05 \\
+Rover asymmetric, orbit & 32 & 1.3 & 7.3 & 1.22 / 0.16 & 0.60 / 0.12 \\
+X500 hover, 1.55\,m & 30 & 11.0 & 21.5 & 3.16 / 2.20 & 0.92 / 0.87 \\
+X500 orbit, 1.55\,m & 30 & 9.8 & 30.1 & 2.34 / 1.11 & 0.38 / 0.26 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Static case in the vertical plane.}
+Figure~\ref{fig:static-shape-2d} is the most direct test: on the
+static bench (Section~\ref{sec:guide-static}), every simulated joint,
+averaged over the last 10\,s of the run, is drawn over the exact
+catenary through the two supports, and its distance from the catenary
+point at the same arc length is plotted along the cable. No fitted
+parameter enters: the reference uses only the support positions and
+$L=2.40$\,m.
+\begin{verbatim}
+plot_static_shape_2d("results/static_catenary_link_sweep", ...
+  "docs/rover_tether_validation/figures/static_shape_2d.pdf")
+\end{verbatim}
+The mean joints lie within 0.30, 0.04 and 0.16\,mm of the exact
+catenary for 30, 60 and 90 links (RMS 0.20, 0.03 and 0.11\,mm), that
+is, below $1.3\times10^{-4}$ of the cable length. The three repeats of
+each $N$ gave identical values, since the bench is deterministic. The
+error with 90 links is larger than with 60 because the 90-link cable
+had not fully settled: in that window each joint still oscillates up
+to 7.4\,mm around its mean (1.8\,mm with 30 links, 5.3\,mm with 60).
+The instantaneous values in Table~\ref{tab:shape-validation} include
+this oscillation.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{static_shape_2d.pdf}
+\caption{Static bench: simulated joint positions (markers, time mean over
+30--40\,s) and the exact catenary through the two supports (black), in
+the vertical plane of the supports, for 30, 60 and 90 links. Top right:
+zoom at the lowest point (16\,mm tall). Bottom: distance of each joint
+from the catenary point at the same arc length.}
+\label{fig:static-shape-2d}
+\end{figure}
+
+On the static bench and the rover, every joint lies within about 1\,mm
+RMS of the catenary (Figs.~\ref{fig:shape-static}
+and~\ref{fig:shape-rover}). The end elevation error of 0.6--1.5$^\circ$
+is almost entirely discretization: a rigid end link points along the
+chord of the curve, not along its tangent, and against the chord the
+error drops to 0.03--0.16$^\circ$. It decreases with $N$, as in the
+static link sweep. On the X500 (Fig.~\ref{fig:shape-x500}), the shape
+error is about 1\,cm RMS and peaks at mid-cable ($s/L\approx0.6$--0.8)
+between 10 and 25\,s into the orbit. This is consistent with the dynamic
+response of a cable dragged by the drone, rather than a geometric error,
+but it was not isolated. Half of the
+$-2^\circ$ anchor elevation bias of the localization orbit is explained
+by the end-link chord; the rest follows the same dynamic deviation.
+Azimuth errors are below $0.15^\circ$ for the rover and 1.5--2.2$^\circ$
+RMS for the X500, where they oscillate with a period of about 1.3\,s
+(Fig.~\ref{fig:x500-geometry-angles}).
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{shape_static_n30.png}
+\caption{Static bench, 30 links, fixed endpoints (last 10\,s of the run).
+Top: recorded joints (solid) and catenary (dashed) in 3D and in the
+vertical plane of the chord. Bottom: distance of each joint from the
+catenary point at the same arc length, and its spatial RMS and maximum
+in time.}
+\label{fig:shape-static}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{shape_rover_asym_orbit.png}
+\caption{Rover asymmetric orbit (32 links, 1\,m mast). Same panels as
+Fig.~\ref{fig:shape-static}. Residuals settle near 1\,mm after the
+start-up transient; the short rise near 95\,s (103\,s in simulation) occurs
+as the rover slows down at the end of the lap.}
+\label{fig:shape-rover}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{shape_x500_orbit.png}
+\caption{X500 localization orbit (ball tip joint, 30 links, 1.55\,m).
+Same panels as Fig.~\ref{fig:shape-static}; vertex 0 is the drone and
+vertex 30 the anchor.}
+\label{fig:shape-x500}
+\end{figure}
+
+\clearpage
 \section{Reproduction}
+\label{sec:reproduction}
 From the \texttt{drone-cabo} repository root, build and launch the
 asymmetric rover orbit with the ROS 2 Humble and Gazebo Garden bridge
 already installed:
@@ -552,7 +814,8 @@ python3 src/drone_sim/scripts/x500_link_benchmark.py \
 \end{verbatim}
 This uses the ball tip joint. Add \texttt{--tip-joint-type universal}
 to reproduce Section~\ref{sec:x500-link-sweep}. The localization orbit
-is run with \texttt{--orbit-localization --altitude 1.55}; see
+is run with \texttt{--orbit-localization --altitude 1.55}
+(Section~\ref{sec:guide-x500}); see
 \path{docs/TETHER_LOCALIZATION_HOVER.md} and
 \path{docs/X500_ANCHOR_DART_HANDOFF.md}.
 The driver starts and stops each simulator instance, commands the

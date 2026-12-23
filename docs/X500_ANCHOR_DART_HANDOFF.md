@@ -295,3 +295,18 @@ Comandos atuais em `docs/TETHER_LOCALIZATION_HOVER.md`, secao
    significado com `ball`.
 6. Commit seletivo das mudancas (nao usar `git add .`; ha resultados e
    PX4 nao rastreados na arvore).
+
+## 2026-12-23 — Validation guide (report section 4)
+
+- New `MATLAB/run_tether_shape_validation.m` runs the existing
+  `plot_tether_shape_validation` on six cases (static, rover at rest/orbit
+  sym+asym, X500 hover/orbit) using the `validation_geometry_20261223_*`
+  captures. Output: `results/shape_validation/` (+ `shape_validation_summary.csv`).
+- Ran `evaluate_tether_localization.py --phase localization_orbit` on
+  `results/validation_geometry_20261223_x500/n30/capture`: catenary 3D RMS
+  4.7 cm (max 10.6 cm), the second ball run at 1.55 m (manual one: 3.4 cm).
+- Link shape: rover/static ≤1.3 mm RMS; X500 ≈1 cm RMS (peak 3 cm mid-cable).
+  End-elevation error vs tangent 0.6–1.5° drops to 0.03–0.16° vs the chord
+  of the first link (discretization). The X500 anchor −2° bias halves vs chord
+  (2.34° → 1.11° RMS).
+- Overleaf commit 0666bc4.

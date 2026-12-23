@@ -18,6 +18,7 @@ from rclpy.qos import qos_profile_sensor_data
 from tf2_msgs.msg import TFMessage
 
 from check_rover_tether import angles, apply_rotation, difference, stamp_ns, vector_xyz
+from drone_sim.tether_geometry_capture import GeometryRecorder
 
 
 MODEL = "x500_tethered"
@@ -382,6 +383,8 @@ def main():
                         help="Simulated seconds to record.")
     parser.add_argument("--hover-start", type=float,
                         help="Start of a five-second window to assess.")
+    parser.add_argument("--geometry-csv", type=Path,
+                        help="Also record world link origins at up to 10 Hz.")
     parser.add_argument("--summarize-only", action="store_true",
                         help="Recompute summary.json from an existing measurements.csv.")
     parser.add_argument("--runtime", metavar="DIR|latest",
@@ -452,6 +455,7 @@ def main():
         row = dict(zip(FIELDS, ((stamp - first) * 1e-9, stamp, *values)))
         rows.append(row)
         writer.writerow(row)
+        geometry.record(stamp, row["sim_s"], sample["poses"], MODEL)
 
     def poses_callback(msg):
         if msg.transforms:
@@ -495,7 +499,8 @@ def main():
                                  angle_callback, qos_profile_sensor_data)
     completed = True
     try:
-        with (args.output / "measurements.csv").open("w", newline="", buffering=1) as handle:
+        with (args.output / "measurements.csv").open("w", newline="", buffering=1) as handle, \
+                GeometryRecorder(args.geometry_csv) as geometry:
             writer = csv.DictWriter(handle, FIELDS)
             writer.writeheader()
             next_domain_check = time.monotonic()

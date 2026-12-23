@@ -14,6 +14,7 @@ from rclpy.qos import qos_profile_sensor_data
 from tf2_msgs.msg import TFMessage
 
 from drone_sim.rover_tether_world import LINK_LENGTH_M, TETHER_CASES
+from drone_sim.tether_geometry_capture import GeometryRecorder
 
 
 POSE_TOPIC = "/world/rover_orbit/pose/info"
@@ -123,6 +124,8 @@ def main():
     parser.add_argument("--tether-case", choices=TETHER_CASES, default="symmetric")
     parser.add_argument("--tether-links", type=int)
     parser.add_argument("--rod-axes", type=Path)
+    parser.add_argument("--geometry-csv", type=Path,
+                        help="Also record world link origins at up to 10 Hz.")
     args = parser.parse_args()
     if not math.isfinite(args.duration) or args.duration <= 0:
         parser.error("--duration must be positive and finite.")
@@ -165,6 +168,7 @@ def main():
         writer.writerow(((stamp - start) * 1e-9, stamp, tether_length, *measure(
             sample["poses"], sample["anchor"], sample["rover"], sample["mounts"], rod_axes,
         )))
+        geometry.record(stamp, (stamp - start) * 1e-9, sample["poses"], "orbit_rover")
         latest_stamp = stamp
         count += 1
         wall = time.monotonic()
@@ -201,7 +205,8 @@ def main():
         )
     try:
         args.output.parent.mkdir(parents=True, exist_ok=True)
-        with args.output.open("w", newline="", buffering=1) as handle:
+        with args.output.open("w", newline="", buffering=1) as handle, \
+                GeometryRecorder(args.geometry_csv) as geometry:
             writer = csv.writer(handle)
             writer.writerow(FIELDS)
             while rclpy.ok() and (start is None or (latest_stamp - start) * 1e-9 < args.duration):
