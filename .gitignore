@@ -5,3 +5,8 @@ __pycache__/
 src/px4_msgs/
 results/rover-campaign/
 src/px4_msgs/
+
+# Publication handoffs: local only
+docs/PUBLICATION_HANDOFF_2027.md
+docs/ICUAS_2027_TETHER_WIND_HANDOFF.md
+docs/handoffs/
